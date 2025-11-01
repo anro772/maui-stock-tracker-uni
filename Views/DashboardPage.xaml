@@ -3,10 +3,128 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="maui.Views.DashboardPage"
              Title="Dashboard">
-    <VerticalStackLayout>
-        <Label
-            Text="Dashboard Page"
-            VerticalOptions="Center"
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+            <!-- Market Status Header -->
+            <Frame BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2C2C2C}"
+                   BorderColor="Transparent"
+                   CornerRadius="10"
+                   Padding="15">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Image x:Name="MarketStatusImage"
+                           Source="chart_up.png"
+                           WidthRequest="40"
+                           HeightRequest="40"
+                           Grid.Column="0"/>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                        <Label x:Name="MarketStatusLabel"
+                               Text="Market is Open"
+                               FontSize="18"
+                               FontAttributes="Bold"/>
+                        <Label x:Name="LastUpdateLabel"
+                               Text="Last updated: --"
+                               FontSize="12"
+                               TextColor="Gray"/>
+                    </VerticalStackLayout>
+                </Grid>
+            </Frame>
+
+            <!-- Refresh Button -->
+            <Button x:Name="RefreshButton"
+                    Text="Refresh Data"
+                    Clicked="OnRefreshClicked"
+                    BackgroundColor="{StaticResource Primary}"
+                    TextColor="White"
+                    CornerRadius="8"
+                    Margin="0,10,0,0"/>
+
+            <!-- Activity Indicator -->
+            <ActivityIndicator x:Name="LoadingIndicator"
+                             IsRunning="False"
+                             IsVisible="False"
+                             Color="{StaticResource Primary}"
+                             HeightRequest="50"/>
+
+            <!-- Market Indices Section -->
+            <Label Text="Market Indices"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   Margin="0,10,0,5"/>
+
+            <CollectionView x:Name="IndicesCollection"
+                          HeightRequest="200">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame Padding="15" Margin="0,5"
+                               BackgroundColor="{AppThemeBinding Light=White, Dark=#1C1C1C}"
+                               BorderColor="#E0E0E0"
+                               CornerRadius="8">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                <Label Text="{Binding Symbol}"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       Grid.Row="0" Grid.Column="0"/>
+                                <Label Text="{Binding Name}"
+                                       FontSize="12"
+                                       TextColor="Gray"
+                                       Grid.Row="1" Grid.Column="0"/>
+                                <Label Text="{Binding Price, StringFormat='{0:F2}'}"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       Grid.Row="0" Grid.Column="1"/>
+                                <Label Text="{Binding Change, StringFormat='{0:F2}%'}"
+                                       FontSize="12"
+                                       TextColor="{Binding ChangeColor}"
+                                       Grid.Row="1" Grid.Column="1"/>
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Popular Stocks Section -->
+            <Label Text="Popular Stocks"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   Margin="0,10,0,5"/>
+
+            <ListView x:Name="PopularStocksList"
+                    HeightRequest="300"
+                    ItemTapped="OnStockTapped"
+                    SeparatorColor="#E0E0E0">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <ViewCell>
+                            <Grid Padding="15,10" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                <Image Source="{Binding ImageSource}"
+                                       WidthRequest="40"
+                                       HeightRequest="40"
+                                       Grid.Column="0"/>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <Label Text="{Binding Symbol}"
+                                           FontSize="16"
+                                           FontAttributes="Bold"/>
+                                    <Label Text="{Binding CompanyName}"
+                                           FontSize="12"
+                                           TextColor="Gray"/>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="2" HorizontalOptions="End">
+                                    <Label Text="{Binding Price, StringFormat='${0:F2}'}"
+                                           FontSize="16"
+                                           FontAttributes="Bold"/>
+                                    <Label Text="{Binding Change, StringFormat='{0:F2}%'}"
+                                           FontSize="12"
+                                           TextColor="{Binding ChangeColor}"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </ViewCell>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
 </ContentPage>

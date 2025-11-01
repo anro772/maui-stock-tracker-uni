@@ -1,15 +1,13 @@
-﻿namespace maui
-{
-    public partial class App : Application
-    {
-        public App()
-        {
-            InitializeComponent();
-        }
+namespace maui;
 
-        protected override Window CreateWindow(IActivationState? activationState)
-        {
-            return new Window(new AppShell());
-        }
+public partial class App : Application
+{
+    public static IServiceProvider ServiceProvider { get; private set; }
+
+    public App(IServiceProvider serviceProvider)
+    {
+        InitializeComponent();
+        ServiceProvider = serviceProvider;
+        MainPage = new AppShell();
     }
 }
