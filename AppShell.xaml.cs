@@ -1,10 +1,12 @@
-﻿namespace maui
+namespace maui;
+
+public partial class AppShell : Shell
 {
-    public partial class AppShell : Shell
+    public AppShell()
     {
-        public AppShell()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+
+        // Register routes for navigation
+        Routing.RegisterRoute("stockdetail", typeof(Views.StockDetailPage));
     }
 }

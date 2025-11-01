@@ -3,13 +3,34 @@
     x:Class="maui.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:maui"
-    Shell.FlyoutBehavior="Flyout"
-    Title="maui">
+    xmlns:views="clr-namespace:maui.Views"
+    Shell.FlyoutBehavior="Disabled">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <TabBar>
+        <ShellContent
+            Title="Dashboard"
+            ContentTemplate="{DataTemplate views:DashboardPage}"
+            Icon="{FontImage Glyph='📊', FontFamily=SegoeUI, Size=24}" />
+
+        <ShellContent
+            Title="Search"
+            ContentTemplate="{DataTemplate views:SearchPage}"
+            Icon="{FontImage Glyph='🔍', FontFamily=SegoeUI, Size=24}" />
+
+        <ShellContent
+            Title="Watchlist"
+            ContentTemplate="{DataTemplate views:WatchlistPage}"
+            Icon="{FontImage Glyph='⭐', FontFamily=SegoeUI, Size=24}" />
+
+        <ShellContent
+            Title="News"
+            ContentTemplate="{DataTemplate views:NewsPage}"
+            Icon="{FontImage Glyph='📰', FontFamily=SegoeUI, Size=24}" />
+
+        <ShellContent
+            Title="Settings"
+            ContentTemplate="{DataTemplate views:SettingsPage}"
+            Icon="{FontImage Glyph='⚙️', FontFamily=SegoeUI, Size=24}" />
+    </TabBar>
 
 </Shell>
