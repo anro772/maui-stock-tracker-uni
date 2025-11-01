@@ -2,11 +2,100 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="maui.Views.WatchlistPage"
-             Title="Watchlist">
-    <VerticalStackLayout>
-        <Label
-            Text="Watchlist Page"
-            VerticalOptions="Center"
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+             Title="My Watchlist">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="20" RowSpacing="15">
+
+        <!-- Price Alert Section -->
+        <Frame BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2C2C2C}"
+               BorderColor="Transparent"
+               CornerRadius="10"
+               Padding="15"
+               Grid.Row="0">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                <Entry x:Name="PriceAlertEntry"
+                       Placeholder="Set price alert..."
+                       Keyboard="Numeric"
+                       Grid.Column="0"/>
+                <Label Text="$"
+                       FontSize="16"
+                       VerticalOptions="Center"
+                       Grid.Column="1"/>
+                <Button x:Name="SetAlertButton"
+                        Text="Set Alert"
+                        Clicked="OnSetAlertClicked"
+                        Grid.Column="2"
+                        Padding="10,5"/>
+            </Grid>
+        </Frame>
+
+        <!-- Empty State / Instructions -->
+        <Label x:Name="EmptyStateLabel"
+               Text="Your watchlist is empty. Add stocks from the Search page."
+               FontSize="14"
+               TextColor="Gray"
+               HorizontalTextAlignment="Center"
+               IsVisible="True"
+               Grid.Row="1"/>
+
+        <!-- Watchlist with Pull-to-Refresh -->
+        <RefreshView x:Name="WatchlistRefreshView"
+                    IsRefreshing="False"
+                    Refreshing="OnRefreshing"
+                    Grid.Row="2">
+            <CollectionView x:Name="WatchlistCollection"
+                          SelectionMode="Single"
+                          SelectionChanged="OnStockSelected">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <SwipeView>
+                            <SwipeView.RightItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="Delete"
+                                             BackgroundColor="Red"
+                                             Invoked="OnDeleteSwipeInvoked"/>
+                                </SwipeItems>
+                            </SwipeView.RightItems>
+
+                            <Frame Padding="15"
+                                   Margin="0,5"
+                                   BackgroundColor="{AppThemeBinding Light=White, Dark=#1C1C1C}"
+                                   BorderColor="#E0E0E0"
+                                   CornerRadius="8">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                    <Image Source="{Binding TrendImage}"
+                                           WidthRequest="30"
+                                           HeightRequest="30"
+                                           Grid.Column="0"/>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                        <Label Text="{Binding Symbol}"
+                                               FontSize="16"
+                                               FontAttributes="Bold"/>
+                                        <Label Text="{Binding CompanyName}"
+                                               FontSize="12"
+                                               TextColor="Gray"
+                                               LineBreakMode="TailTruncation"/>
+                                        <Label Text="{Binding AlertText}"
+                                               FontSize="10"
+                                               TextColor="Orange"
+                                               IsVisible="{Binding HasAlert}"/>
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="2" HorizontalOptions="End">
+                                        <Label Text="{Binding PriceDisplay}"
+                                               FontSize="16"
+                                               FontAttributes="Bold"/>
+                                        <Label Text="{Binding LastUpdatedDisplay}"
+                                               FontSize="10"
+                                               TextColor="Gray"/>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Frame>
+                        </SwipeView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+    </Grid>
+
 </ContentPage>
