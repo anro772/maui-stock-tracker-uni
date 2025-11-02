@@ -3,10 +3,116 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="maui.Views.SettingsPage"
              Title="Settings">
-    <VerticalStackLayout>
-        <Label
-            Text="Settings Page"
-            VerticalOptions="Center"
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- App Logo/Header -->
+            <Frame BackgroundColor="{StaticResource Primary}"
+                   BorderColor="Transparent"
+                   CornerRadius="10"
+                   Padding="20">
+                <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
+                    <Image Source="chart_up.png"
+                           WidthRequest="80"
+                           HeightRequest="80"/>
+                    <Label Text="Stock Tracker"
+                           FontSize="24"
+                           FontAttributes="Bold"
+                           TextColor="White"
+                           HorizontalTextAlignment="Center"/>
+                    <Label x:Name="VersionLabel"
+                           Text="Version 1.0.0"
+                           FontSize="12"
+                           TextColor="White"
+                           Opacity="0.8"
+                           HorizontalTextAlignment="Center"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Notification Settings -->
+            <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Notifications"
+                           FontSize="18"
+                           FontAttributes="Bold"/>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Label Text="Enable Price Alerts"
+                               VerticalOptions="Center"
+                               Grid.Column="0"/>
+                        <Switch x:Name="AlertsSwitch"
+                               Toggled="OnAlertsToggled"
+                               Grid.Column="1"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Refresh Settings -->
+            <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Data Refresh"
+                           FontSize="18"
+                           FontAttributes="Bold"/>
+
+                    <Label Text="Auto-refresh interval (minutes)"
+                           FontSize="14"/>
+                    <Slider x:Name="RefreshSlider"
+                           Minimum="1"
+                           Maximum="60"
+                           Value="5"
+                           ValueChanged="OnRefreshSliderChanged"/>
+                    <Label x:Name="RefreshValueLabel"
+                           Text="5 minutes"
+                           FontSize="12"
+                           TextColor="Gray"
+                           HorizontalTextAlignment="Center"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- API Settings -->
+            <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="API Configuration"
+                           FontSize="18"
+                           FontAttributes="Bold"/>
+
+                    <Label Text="Finnhub API Key"
+                           FontSize="14"/>
+                    <Entry x:Name="ApiKeyEntry"
+                          Placeholder="Enter custom API key (optional)"
+                          IsPassword="True"/>
+
+                    <Button Text="Save API Key"
+                           Clicked="OnSaveApiKeyClicked"
+                           BackgroundColor="{StaticResource Primary}"
+                           TextColor="White"
+                           CornerRadius="8"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- About Section -->
+            <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="About"
+                           FontSize="18"
+                           FontAttributes="Bold"/>
+
+                    <Label Text="Stock Tracker is a cross-platform mobile application for tracking stocks and market news."
+                           FontSize="12"
+                           TextColor="Gray"/>
+
+                    <Label Text="Developed with .NET MAUI"
+                           FontSize="12"
+                           TextColor="Gray"/>
+
+                    <Label Text="Data provided by Finnhub.io"
+                           FontSize="12"
+                           TextColor="Gray"/>
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
 </ContentPage>
