@@ -2,11 +2,34 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="maui.Views.NewsPage"
-             Title="News">
-    <VerticalStackLayout>
-        <Label
-            Text="News Page"
-            VerticalOptions="Center"
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+             Title="Market News">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="20" RowSpacing="15">
+
+        <!-- Filter Controls -->
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Grid.Row="0">
+            <Button x:Name="FilterButton"
+                    Text="Category: General"
+                    Clicked="OnFilterClicked"
+                    BackgroundColor="{StaticResource Primary}"
+                    TextColor="White"
+                    CornerRadius="8"
+                    Grid.Column="0"/>
+            <DatePicker x:Name="NewsDatePicker"
+                       Date="{x:Static x:DateTime.Now}"
+                       DateSelected="OnDateSelected"
+                       Grid.Column="1"/>
+        </Grid>
+
+        <!-- News TableView (grouped by source) -->
+        <TableView x:Name="NewsTableView"
+                  Intent="Data"
+                  Grid.Row="2">
+            <TableRoot>
+                <!-- Sections will be added dynamically -->
+            </TableRoot>
+        </TableView>
+
+    </Grid>
+
 </ContentPage>
