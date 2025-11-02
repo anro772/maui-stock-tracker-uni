@@ -9,7 +9,9 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(git log:*)",
-      "Bash(dir:*)"
+      "Bash(dir:*)",
+      "Skill(superpowers:verification-before-completion)",
+      "Skill(superpowers:systematic-debugging)"
     ]
   },
   "outputStyle": "default"

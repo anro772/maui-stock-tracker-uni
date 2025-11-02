@@ -41,9 +41,9 @@ public partial class DashboardPage : ContentPage
 
             // Load market indices (simulated - Finnhub free tier doesn't have indices)
             _indices.Clear();
-            _indices.Add(new MarketIndex { Symbol = "^GSPC", Name = "S&P 500", Price = 4500.50, Change = 0.75 });
-            _indices.Add(new MarketIndex { Symbol = "^IXIC", Name = "NASDAQ", Price = 14200.30, Change = 1.20 });
-            _indices.Add(new MarketIndex { Symbol = "^DJI", Name = "DOW JONES", Price = 35800.25, Change = -0.30 });
+            _indices.Add(new MarketIndex { Symbol = "S&P 500", Name = "S&P 500", Price = 4500.50, Change = 0.75 });
+            _indices.Add(new MarketIndex { Symbol = "NASDAQ", Name = "NASDAQ", Price = 14200.30, Change = 1.20 });
+            _indices.Add(new MarketIndex { Symbol = "DOW JONES", Name = "DOW JONES", Price = 35800.25, Change = -0.30 });
 
             // Load popular stocks
             _popularStocks.Clear();
