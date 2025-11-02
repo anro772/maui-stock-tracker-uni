@@ -105,10 +105,17 @@ public partial class StockDetailPage : ContentPage
 
                 PriceChart.Series = _series;
             }
+            else
+            {
+                // Show user-friendly message if no data
+                System.Diagnostics.Debug.WriteLine($"No chart data available. Status: {candleData?.Status}");
+                await DisplayAlert("Chart Data", "No historical data available for this time range. Try a different time period.", "OK");
+            }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Failed to load chart: {ex.Message}");
+            await DisplayAlert("Error", $"Failed to load chart data: {ex.Message}", "OK");
         }
     }
 
