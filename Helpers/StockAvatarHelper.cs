@@ -94,8 +94,8 @@ namespace maui.Helpers
             // Convert to ImageSource
             using var image = surface.Snapshot();
             using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-            var stream = new MemoryStream(data.ToArray());
-            return ImageSource.FromStream(() => stream);
+            var bytes = data.ToArray();
+            return ImageSource.FromStream(() => new MemoryStream(bytes));
         }
 
         /// <summary>

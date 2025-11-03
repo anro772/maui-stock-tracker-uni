@@ -5,13 +5,10 @@
              Title="Settings">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="20">
+        <VerticalStackLayout Padding="16" Spacing="16">
 
             <!-- App Logo/Header -->
-            <Frame BackgroundColor="{StaticResource Primary}"
-                   BorderColor="Transparent"
-                   CornerRadius="10"
-                   Padding="20">
+            <Frame Style="{StaticResource GradientHeaderStyle}">
                 <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
                     <Image Source="chart_up.png"
                            WidthRequest="80"
@@ -31,7 +28,7 @@
             </Frame>
 
             <!-- Notification Settings -->
-            <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15">
+            <Frame Style="{StaticResource StockCardStyle}">
                 <VerticalStackLayout Spacing="15">
                     <Label Text="Notifications"
                            FontSize="18"
@@ -49,7 +46,7 @@
             </Frame>
 
             <!-- Refresh Settings -->
-            <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15">
+            <Frame Style="{StaticResource StockCardStyle}">
                 <VerticalStackLayout Spacing="15">
                     <Label Text="Data Refresh"
                            FontSize="18"
@@ -71,7 +68,7 @@
             </Frame>
 
             <!-- API Settings -->
-            <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15">
+            <Frame Style="{StaticResource StockCardStyle}">
                 <VerticalStackLayout Spacing="15">
                     <Label Text="API Configuration"
                            FontSize="18"
@@ -85,14 +82,12 @@
 
                     <Button Text="Save API Key"
                            Clicked="OnSaveApiKeyClicked"
-                           BackgroundColor="{StaticResource Primary}"
-                           TextColor="White"
-                           CornerRadius="8"/>
+                           Style="{StaticResource GradientButtonStyle}"/>
                 </VerticalStackLayout>
             </Frame>
 
             <!-- About Section -->
-            <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15">
+            <Frame Style="{StaticResource StockCardStyle}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="About"
                            FontSize="18"

@@ -4,21 +4,21 @@
              x:Class="maui.Views.NewsPage"
              Title="Market News">
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="20" RowSpacing="15">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="16" RowSpacing="16">
 
         <!-- Filter Controls -->
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Grid.Row="0">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Grid.Row="0">
             <Button x:Name="FilterButton"
                     Text="Category: General"
                     Clicked="OnFilterClicked"
-                    BackgroundColor="{StaticResource Primary}"
-                    TextColor="White"
-                    CornerRadius="8"
+                    Style="{StaticResource GradientButtonStyle}"
                     Grid.Column="0"/>
             <DatePicker x:Name="NewsDatePicker"
                        Date="{x:Static x:DateTime.Now}"
                        DateSelected="OnDateSelected"
-                       Grid.Column="1"/>
+                       BackgroundColor="{AppThemeBinding Light=White, Dark=#1C1C1C}"
+                       Grid.Column="1"
+                       MinimumWidthRequest="140"/>
         </Grid>
 
         <!-- Loading Indicator -->

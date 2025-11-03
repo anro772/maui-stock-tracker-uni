@@ -129,35 +129,44 @@ public partial class NewsPage : ContentPage
     {
         var grid = new Grid
         {
-            Padding = 10,
+            Padding = 16,
             ColumnDefinitions =
             {
-                new ColumnDefinition { Width = 60 },
+                new ColumnDefinition { Width = 70 },
                 new ColumnDefinition { Width = GridLength.Star }
             },
-            ColumnSpacing = 10
+            ColumnSpacing = 12
         };
 
-        // Thumbnail image
-        var image = new Image
+        // Thumbnail image with rounded corners
+        var imageFrame = new Frame
         {
-            Source = !string.IsNullOrEmpty(news.Image) ? news.Image : "chart_up.png",
-            WidthRequest = 60,
-            HeightRequest = 60,
-            Aspect = Aspect.AspectFill
+            WidthRequest = 70,
+            HeightRequest = 70,
+            Padding = 0,
+            CornerRadius = 8,
+            IsClippedToBounds = true,
+            HasShadow = false,
+            BorderColor = Colors.Transparent,
+            Content = new Image
+            {
+                Source = !string.IsNullOrEmpty(news.Image) ? news.Image : "chart_up.png",
+                Aspect = Aspect.AspectFill
+            }
         };
-        Grid.SetColumn(image, 0);
+        Grid.SetColumn(imageFrame, 0);
 
         // Text content
         var stack = new VerticalStackLayout
         {
-            Spacing = 5
+            Spacing = 6,
+            VerticalOptions = LayoutOptions.Center
         };
 
         var headline = new Label
         {
             Text = news.Headline,
-            FontSize = 14,
+            FontSize = 15,
             FontAttributes = FontAttributes.Bold,
             LineBreakMode = LineBreakMode.TailTruncation,
             MaxLines = 2
@@ -166,17 +175,19 @@ public partial class NewsPage : ContentPage
         var summary = new Label
         {
             Text = news.Summary,
-            FontSize = 12,
+            FontSize = 13,
             TextColor = Colors.Gray,
             LineBreakMode = LineBreakMode.TailTruncation,
-            MaxLines = 2
+            MaxLines = 1,
+            Opacity = 0.85
         };
 
         var date = new Label
         {
             Text = DateTimeOffset.FromUnixTimeSeconds(news.Datetime).LocalDateTime.ToString("MMM dd, HH:mm"),
-            FontSize = 10,
-            TextColor = Colors.Gray
+            FontSize = 11,
+            TextColor = Colors.Gray,
+            Opacity = 0.7
         };
 
         stack.Children.Add(headline);
@@ -184,7 +195,7 @@ public partial class NewsPage : ContentPage
         stack.Children.Add(date);
         Grid.SetColumn(stack, 1);
 
-        grid.Children.Add(image);
+        grid.Children.Add(imageFrame);
         grid.Children.Add(stack);
 
         return grid;

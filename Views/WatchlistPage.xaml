@@ -4,18 +4,16 @@
              x:Class="maui.Views.WatchlistPage"
              Title="My Watchlist">
 
-    <Grid RowDefinitions="Auto,Auto,*" Padding="20" RowSpacing="15">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="16">
 
         <!-- Price Alert Section -->
-        <Frame BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2C2C2C}"
-               BorderColor="Transparent"
-               CornerRadius="10"
-               Padding="15"
+        <Frame Style="{StaticResource SubtleCardStyle}"
                Grid.Row="0">
             <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
                 <Entry x:Name="PriceAlertEntry"
                        Placeholder="Set price alert for selected stock..."
                        Keyboard="Numeric"
+                       BackgroundColor="Transparent"
                        Grid.Column="0"/>
                 <Label Text="$"
                        FontSize="16"
@@ -24,15 +22,17 @@
                 <Button x:Name="SetAlertButton"
                         Text="Set Alert"
                         Clicked="OnSetAlertClicked"
+                        Style="{StaticResource GradientButtonStyle}"
                         Grid.Column="2"
-                        Padding="10,5"/>
+                        Padding="12,8"/>
                 <Button x:Name="RemoveButton"
                         Text="Remove"
                         Clicked="OnRemoveClicked"
                         BackgroundColor="Red"
                         TextColor="White"
+                        CornerRadius="8"
                         Grid.Column="3"
-                        Padding="10,5"/>
+                        Padding="12,8"/>
             </Grid>
         </Frame>
 
