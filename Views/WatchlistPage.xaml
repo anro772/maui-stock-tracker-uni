@@ -12,9 +12,9 @@
                CornerRadius="10"
                Padding="15"
                Grid.Row="0">
-            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
                 <Entry x:Name="PriceAlertEntry"
-                       Placeholder="Set price alert..."
+                       Placeholder="Set price alert for selected stock..."
                        Keyboard="Numeric"
                        Grid.Column="0"/>
                 <Label Text="$"
@@ -26,17 +26,31 @@
                         Clicked="OnSetAlertClicked"
                         Grid.Column="2"
                         Padding="10,5"/>
+                <Button x:Name="RemoveButton"
+                        Text="Remove"
+                        Clicked="OnRemoveClicked"
+                        BackgroundColor="Red"
+                        TextColor="White"
+                        Grid.Column="3"
+                        Padding="10,5"/>
             </Grid>
         </Frame>
 
         <!-- Empty State / Instructions -->
         <Label x:Name="EmptyStateLabel"
-               Text="Your watchlist is empty. Add stocks from the Search page."
-               FontSize="14"
+               FontSize="13"
                TextColor="Gray"
                HorizontalTextAlignment="Center"
                IsVisible="True"
-               Grid.Row="1"/>
+               Grid.Row="1">
+            <Label.FormattedText>
+                <FormattedString>
+                    <Span Text="Your watchlist is empty. Add stocks from the Search page.&#x0a;&#x0a;"/>
+                    <Span Text="💡 Tip: " FontAttributes="Bold"/>
+                    <Span Text="Select a stock to set price alerts or swipe left to remove."/>
+                </FormattedString>
+            </Label.FormattedText>
+        </Label>
 
         <!-- Watchlist with Pull-to-Refresh -->
         <RefreshView x:Name="WatchlistRefreshView"

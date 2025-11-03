@@ -27,6 +27,12 @@ public partial class NewsPage : ContentPage
     {
         try
         {
+            // Show loading indicator
+            NewsLoadingIndicator.IsVisible = true;
+            NewsLoadingIndicator.IsRunning = true;
+            EmptyNewsLabel.IsVisible = false;
+            NewsTableView.IsVisible = false;
+
             // For date-based news, fetch company news from popular stocks
             if (_selectedDate.Date != DateTime.Now.Date)
             {
@@ -43,6 +49,12 @@ public partial class NewsPage : ContentPage
         catch (Exception ex)
         {
             await DisplayAlert("Error", $"Failed to load news: {ex.Message}", "OK");
+        }
+        finally
+        {
+            // Hide loading indicator
+            NewsLoadingIndicator.IsVisible = false;
+            NewsLoadingIndicator.IsRunning = false;
         }
     }
 
@@ -78,10 +90,13 @@ public partial class NewsPage : ContentPage
 
         if (newsList == null || newsList.Count == 0)
         {
-            var emptySection = new TableSection("No News Available");
-            NewsTableView.Root.Add(emptySection);
+            EmptyNewsLabel.IsVisible = true;
+            NewsTableView.IsVisible = false;
             return;
         }
+
+        EmptyNewsLabel.IsVisible = false;
+        NewsTableView.IsVisible = true;
 
         // Group by source
         var groupedNews = newsList

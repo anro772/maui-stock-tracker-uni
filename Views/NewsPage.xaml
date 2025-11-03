@@ -4,7 +4,7 @@
              x:Class="maui.Views.NewsPage"
              Title="Market News">
 
-    <Grid RowDefinitions="Auto,Auto,*" Padding="20" RowSpacing="15">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="20" RowSpacing="15">
 
         <!-- Filter Controls -->
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Grid.Row="0">
@@ -21,10 +21,27 @@
                        Grid.Column="1"/>
         </Grid>
 
+        <!-- Loading Indicator -->
+        <ActivityIndicator x:Name="NewsLoadingIndicator"
+                         IsRunning="False"
+                         IsVisible="False"
+                         Color="{StaticResource Primary}"
+                         HeightRequest="50"
+                         Grid.Row="1"/>
+
+        <!-- Empty State -->
+        <Label x:Name="EmptyNewsLabel"
+               Text="No news available for selected date"
+               FontSize="14"
+               TextColor="Gray"
+               HorizontalTextAlignment="Center"
+               IsVisible="False"
+               Grid.Row="2"/>
+
         <!-- News TableView (grouped by source) -->
         <TableView x:Name="NewsTableView"
                   Intent="Data"
-                  Grid.Row="2">
+                  Grid.Row="3">
             <TableRoot>
                 <!-- Sections will be added dynamically -->
             </TableRoot>

@@ -122,29 +122,48 @@ public partial class WatchlistPage : ContentPage
         }
     }
 
+    private async void OnRemoveClicked(object sender, EventArgs e)
+    {
+        if (_selectedItem == null)
+        {
+            await DisplayAlert("Info", "Please select a stock from your watchlist first", "OK");
+            return;
+        }
+
+        await RemoveStockAsync(_selectedItem);
+    }
+
     private async void OnDeleteSwipeInvoked(object sender, EventArgs e)
     {
         if (sender is SwipeItem swipeItem && swipeItem.BindingContext is WatchlistItemViewModel item)
         {
-            bool confirm = await DisplayAlert("Confirm",
-                $"Remove {item.Symbol} from watchlist?",
-                "Yes", "No");
+            await RemoveStockAsync(item);
+        }
+    }
 
-            if (confirm)
+    private async Task RemoveStockAsync(WatchlistItemViewModel item)
+    {
+        bool confirm = await DisplayAlert("Confirm",
+            $"Remove {item.Symbol} from watchlist?",
+            "Yes", "No");
+
+        if (confirm)
+        {
+            try
             {
-                try
+                var stock = await _databaseService.GetWatchlistStockAsync(item.Symbol);
+                if (stock != null)
                 {
-                    var stock = await _databaseService.GetWatchlistStockAsync(item.Symbol);
-                    if (stock != null)
-                    {
-                        await _databaseService.DeleteWatchlistStockAsync(stock);
-                        await LoadWatchlistAsync();
-                    }
+                    await _databaseService.DeleteWatchlistStockAsync(stock);
+                    _selectedItem = null; // Clear selection
+                    WatchlistCollection.SelectedItem = null;
+                    await LoadWatchlistAsync();
+                    await DisplayAlert("Success", $"{item.Symbol} removed from watchlist", "OK");
                 }
-                catch (Exception ex)
-                {
-                    await DisplayAlert("Error", $"Failed to delete: {ex.Message}", "OK");
-                }
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Error", $"Failed to delete: {ex.Message}", "OK");
             }
         }
     }
