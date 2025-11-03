@@ -84,12 +84,12 @@
                             </SwipeView.RightItems>
 
                             <Frame x:Name="ItemFrame"
-                                   Padding="15"
-                                   Margin="0,5"
+                                   Padding="18"
+                                   Margin="0,8"
                                    BackgroundColor="{AppThemeBinding Light=White, Dark=#1C1C1C}"
                                    BorderColor="#E0E0E0"
-                                   CornerRadius="8">
-                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                   CornerRadius="10">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                                     <Image Source="{Binding AvatarSource}"
                                            WidthRequest="30"
                                            HeightRequest="30"

@@ -129,13 +129,14 @@ public partial class NewsPage : ContentPage
     {
         var grid = new Grid
         {
-            Padding = 16,
+            Padding = new Thickness(16, 20),
+            Margin = new Thickness(0, 4),
             ColumnDefinitions =
             {
                 new ColumnDefinition { Width = 70 },
                 new ColumnDefinition { Width = GridLength.Star }
             },
-            ColumnSpacing = 12
+            ColumnSpacing = 14
         };
 
         // Thumbnail image with rounded corners

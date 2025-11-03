@@ -5,7 +5,7 @@
              Title="Dashboard">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="15">
+        <VerticalStackLayout Padding="16" Spacing="20">
 
             <!-- Market Status Header -->
             <Frame Style="{StaticResource GradientHeaderStyle}">
@@ -54,10 +54,10 @@
                           HeightRequest="200">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
-                        <Frame Padding="15" Margin="0,5"
+                        <Frame Padding="18" Margin="0,8"
                                BackgroundColor="{AppThemeBinding Light=White, Dark=#1C1C1C}"
                                BorderColor="#E0E0E0"
-                               CornerRadius="8">
+                               CornerRadius="10">
                             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
                                 <Label Text="{Binding Symbol}"
                                        FontSize="16"
@@ -94,7 +94,7 @@
                 <ListView.ItemTemplate>
                     <DataTemplate>
                         <ViewCell>
-                            <Grid Padding="15,10" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <Grid Padding="16,18" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                                 <Image Source="{Binding AvatarSource}"
                                        WidthRequest="40"
                                        HeightRequest="40"
