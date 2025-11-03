@@ -21,6 +21,7 @@ public partial class StockDetailPage : ContentPage
     private ObservableCollection<ISeries> _series;
     private CancellationTokenSource _cancellationTokenSource;
     private bool _isInitialPageLoad = true;
+    private bool _isDisposing = false;
 
     public string Symbol
     {
@@ -76,6 +77,12 @@ public partial class StockDetailPage : ContentPage
         PriceChart.Series = _series;
     }
 
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _isDisposing = false; // Reset flag when page appears
+    }
+
     private void ResetCancellationToken()
     {
         try
@@ -95,6 +102,9 @@ public partial class StockDetailPage : ContentPage
     {
         base.OnDisappearing();
 
+        // Mark as disposing to prevent any further updates
+        _isDisposing = true;
+
         // Cancel any pending operations and clean up
         try
         {
@@ -106,7 +116,33 @@ public partial class StockDetailPage : ContentPage
         }
 
         _cancellationTokenSource?.Dispose();
-        _cancellationTokenSource = null; // Don't recreate when page is being disposed
+        _cancellationTokenSource = null;
+
+        // Clear chart bindings to prevent updates after disposal
+        try
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                try
+                {
+                    if (PriceChart != null)
+                    {
+                        PriceChart.Series = null;
+                        PriceChart.XAxes = null;
+                        PriceChart.YAxes = null;
+                    }
+                    _series?.Clear();
+                }
+                catch (Exception innerEx)
+                {
+                    Debug.WriteLine($"[DISPOSE] Error in MainThread action: {innerEx.Message}");
+                }
+            });
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[DISPOSE] Error clearing chart: {ex.Message}");
+        }
     }
 
     private async Task LoadStockDataAsync()
@@ -246,17 +282,30 @@ public partial class StockDetailPage : ContentPage
                 }
             }
 
-            if (!token.IsCancellationRequested && _series != null)
+            if (!token.IsCancellationRequested && !_isDisposing && _series != null)
             {
-                _series.Clear();
-                _series.Add(new LineSeries<DateTimePoint>
+                await MainThread.InvokeOnMainThreadAsync(() =>
                 {
-                    Values = values,
-                    Fill = null,
-                    GeometrySize = 0,
-                    LineSmoothness = 0.5,
-                    Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 },
-                    TooltipLabelFormatter = (point) => $"{point.Model.DateTime:g}: {point.PrimaryValue:C2}"
+                    try
+                    {
+                        if (!_isDisposing && _series != null)
+                        {
+                            _series.Clear();
+                            _series.Add(new LineSeries<DateTimePoint>
+                            {
+                                Values = values,
+                                Fill = null,
+                                GeometrySize = 0,
+                                LineSmoothness = 0.5,
+                                Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 },
+                                TooltipLabelFormatter = (point) => $"{point.Model.DateTime:g}: {point.PrimaryValue:C2}"
+                            });
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[CHART] Error updating series: {ex.Message}");
+                    }
                 });
             }
         }
@@ -267,20 +316,33 @@ public partial class StockDetailPage : ContentPage
         catch (Exception ex)
         {
             Debug.WriteLine($"[CHART] Failed to load chart: {ex.Message}");
-            if (!token.IsCancellationRequested && _series != null)
+            if (!token.IsCancellationRequested && !_isDisposing && _series != null)
             {
                 try
                 {
                     var demoValues = GenerateDemoChartData();
-                    _series.Clear();
-                    _series.Add(new LineSeries<DateTimePoint>
+                    await MainThread.InvokeOnMainThreadAsync(() =>
                     {
-                        Values = demoValues,
-                        Fill = null,
-                        GeometrySize = 0,
-                        LineSmoothness = 0.5,
-                        Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 },
-                        TooltipLabelFormatter = (point) => $"{point.Model.DateTime:g}: {point.PrimaryValue:C2}"
+                        try
+                        {
+                            if (!_isDisposing && _series != null)
+                            {
+                                _series.Clear();
+                                _series.Add(new LineSeries<DateTimePoint>
+                                {
+                                    Values = demoValues,
+                                    Fill = null,
+                                    GeometrySize = 0,
+                                    LineSmoothness = 0.5,
+                                    Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 },
+                                    TooltipLabelFormatter = (point) => $"{point.Model.DateTime:g}: {point.PrimaryValue:C2}"
+                                });
+                            }
+                        }
+                        catch (Exception innerEx)
+                        {
+                            Debug.WriteLine($"[CHART] Error in fallback UI update: {innerEx.Message}");
+                        }
                     });
                 }
                 catch (Exception fallbackEx)
