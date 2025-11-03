@@ -8,10 +8,7 @@
         <VerticalStackLayout Padding="20" Spacing="15">
 
             <!-- Market Status Header -->
-            <Frame BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2C2C2C}"
-                   BorderColor="Transparent"
-                   CornerRadius="10"
-                   Padding="15">
+            <Frame Style="{StaticResource GradientHeaderStyle}">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                     <Image x:Name="MarketStatusImage"
                            Source="chart_up.png"
@@ -22,11 +19,13 @@
                         <Label x:Name="MarketStatusLabel"
                                Text="Market is Open"
                                FontSize="18"
-                               FontAttributes="Bold"/>
+                               FontAttributes="Bold"
+                               TextColor="White"/>
                         <Label x:Name="LastUpdateLabel"
                                Text="Last updated: --"
                                FontSize="12"
-                               TextColor="Gray"/>
+                               TextColor="White"
+                               Opacity="0.9"/>
                     </VerticalStackLayout>
                 </Grid>
             </Frame>
@@ -35,9 +34,7 @@
             <Button x:Name="RefreshButton"
                     Text="Refresh Data"
                     Clicked="OnRefreshClicked"
-                    BackgroundColor="{StaticResource Primary}"
-                    TextColor="White"
-                    CornerRadius="8"
+                    Style="{StaticResource GradientButtonStyle}"
                     Margin="0,10,0,0"/>
 
             <!-- Activity Indicator -->
