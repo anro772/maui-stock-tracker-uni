@@ -20,8 +20,6 @@ public partial class StockDetailPage : ContentPage
     private FinnhubQuote _currentQuote;
     private ObservableCollection<ISeries> _series;
     private CancellationTokenSource _cancellationTokenSource;
-
-    // **FIX 2: Add a flag to prevent the initial "OnTimeRangeChanged" event from firing**
     private bool _isInitialPageLoad = true;
 
     public string Symbol
@@ -98,7 +96,6 @@ public partial class StockDetailPage : ContentPage
         if (string.IsNullOrEmpty(_symbol))
             return;
 
-        // **FIX 2: Reset the flag on new symbol load**
         _isInitialPageLoad = true;
         ResetCancellationToken();
         var token = _cancellationTokenSource.Token;
@@ -134,7 +131,6 @@ public partial class StockDetailPage : ContentPage
 
             await LoadChartDataAsync(token);
 
-            // **FIX 2: Mark initial load as complete**
             _isInitialPageLoad = false;
         }
         catch (Exception ex)
@@ -157,16 +153,23 @@ public partial class StockDetailPage : ContentPage
 
             List<DateTimePoint> values;
 
-            // **FIX 1: Reworked fallback logic**
-            if (candleData != null && candleData.Timestamps != null && candleData.Timestamps.Count > 0 && candleData.Close != null)
+            // **THE CHANGE: Check for High and Low data, not Close data.**
+            if (candleData != null && candleData.Timestamps != null &&
+                candleData.High != null && candleData.Low != null && // Check for H and L
+                candleData.Timestamps.Count > 0 &&
+                candleData.Timestamps.Count == candleData.High.Count && // Ensure counts match
+                candleData.Timestamps.Count == candleData.Low.Count) // Ensure counts match
             {
                 // API returned good data
                 values = new List<DateTimePoint>();
-                for (int i = 0; i < candleData.Timestamps.Count && i < candleData.Close.Count; i++)
+                for (int i = 0; i < candleData.Timestamps.Count; i++)
                 {
+                    // **THE CHANGE: Plot the Mid-Price (High + Low) / 2**
+                    var midPrice = (candleData.High[i] + candleData.Low[i]) / 2;
+
                     values.Add(new DateTimePoint(
                         DateTimeOffset.FromUnixTimeSeconds(candleData.Timestamps[i]).LocalDateTime,
-                        candleData.Close[i]
+                        midPrice // Use the new mid-price
                     ));
                 }
 
@@ -180,9 +183,7 @@ public partial class StockDetailPage : ContentPage
             }
             else
             {
-                // **FIX 1:** API returned no data (or failed),
-                // so we generate demo data *instead of* plotting just one point.
-                // This ensures the graph for "1 Year" etc. will show *something*.
+                // API returned no data (or incomplete data), so generate demo data.
                 values = GenerateDemoChartData();
             }
 
@@ -284,7 +285,6 @@ public partial class StockDetailPage : ContentPage
 
     private async void OnTimeRangeChanged(object sender, EventArgs e)
     {
-        // **FIX 2: Prevent this from running on the initial page load**
         if (_isInitialPageLoad)
             return;
 
