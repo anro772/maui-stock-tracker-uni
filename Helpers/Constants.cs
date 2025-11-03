@@ -7,7 +7,7 @@ namespace maui.Helpers
 
         // Twelve Data API for historical chart data (800 calls/day free tier)
         // Sign up at https://twelvedata.com/register to get your own key
-        public const string TwelveDataApiKey = "demo"; // Replace with your key from https://twelvedata.com/account/api-keys
+        public const string TwelveDataApiKey = "6eb72296317a48c9a3ee509a9416142f"; // Replace with your key from https://twelvedata.com/account/api-keys
         public const string TwelveDataBaseUrl = "https://api.twelvedata.com/";
     }
 }

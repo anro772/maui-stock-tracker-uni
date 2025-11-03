@@ -183,13 +183,29 @@ public partial class StockDetailPage : ContentPage
             {
                 // Finnhub failed, try Twelve Data API (real historical data)
                 Debug.WriteLine("[CHART] Finnhub unavailable, trying Twelve Data API");
-                var twelveData = await _finnhubService.GetTimeSeriesFromTwelveDataAsync(_symbol, 100);
+
+                // Convert Unix timestamps to DateTime for Twelve Data API
+                var startDate = DateTimeOffset.FromUnixTimeSeconds(from).DateTime;
+                var endDate = DateTimeOffset.FromUnixTimeSeconds(to).DateTime;
+
+                // Determine interval based on time range
+                string interval = TimeRangePicker.SelectedIndex switch
+                {
+                    0 => "5min",   // 1 Day - 5 minute intervals
+                    1 => "1h",     // 1 Week - hourly intervals
+                    2 => "1day",   // 1 Month - daily intervals
+                    3 => "1day",   // 1 Year - daily intervals
+                    4 => "1week",  // 5 Years - weekly intervals
+                    _ => "1day"
+                };
+
+                var twelveData = await _finnhubService.GetTimeSeriesFromTwelveDataAsync(_symbol, startDate, endDate, interval);
 
                 if (token.IsCancellationRequested) return;
 
                 if (twelveData?.Values != null && twelveData.Values.Count > 0)
                 {
-                    Debug.WriteLine($"[CHART] Using Twelve Data (real data): {twelveData.Values.Count} points");
+                    Debug.WriteLine($"[CHART] Using Twelve Data (real data): {twelveData.Values.Count} points from {startDate:yyyy-MM-dd} to {endDate:yyyy-MM-dd}");
                     values = new List<DateTimePoint>();
 
                     // Twelve Data returns newest first, so reverse it

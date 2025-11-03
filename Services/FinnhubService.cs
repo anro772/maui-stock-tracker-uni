@@ -172,14 +172,23 @@ namespace maui.Services
         }
 
         // Twelve Data API - Alternative historical data source (800 calls/day free tier)
-        public async Task<TwelveDataTimeSeries> GetTimeSeriesFromTwelveDataAsync(string symbol, int outputSize = 100)
+        public async Task<TwelveDataTimeSeries> GetTimeSeriesFromTwelveDataAsync(string symbol, DateTime? startDate = null, DateTime? endDate = null, string interval = "1day")
         {
             try
             {
                 await RateLimitAsync();
 
-                // Build the URL for daily time series
-                var url = $"time_series?symbol={symbol}&interval=1day&outputsize={outputSize}&apikey={Constants.TwelveDataApiKey}";
+                // Build the URL for time series with date range
+                var url = $"time_series?symbol={symbol}&interval={interval}";
+
+                if (startDate.HasValue)
+                    url += $"&start_date={startDate.Value:yyyy-MM-dd}";
+
+                if (endDate.HasValue)
+                    url += $"&end_date={endDate.Value:yyyy-MM-dd}";
+
+                url += $"&apikey={Constants.TwelveDataApiKey}";
+
                 System.Diagnostics.Debug.WriteLine($"[TwelveData] Requesting: {url.Replace(Constants.TwelveDataApiKey, "***")}");
 
                 var response = await _twelveDataClient.GetAsync(url);
