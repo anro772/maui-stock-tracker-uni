@@ -166,10 +166,29 @@ public partial class NewsPage : ContentPage
         }
     }
 
-    private async void OnDateSelected(object sender, DateChangedEventArgs e)
+    private void OnDateSelected(object sender, DateChangedEventArgs e)
     {
-        // For demo purposes, we'll just reload current news
-        // In a real app, you might fetch company news for a date range
-        await LoadNewsAsync();
+        // Filter news by selected date
+        var selectedDate = e.NewDate.Date;
+        var filteredNews = _allNews.Where(n =>
+        {
+            var newsDate = DateTimeOffset.FromUnixTimeSeconds(n.Datetime).LocalDateTime.Date;
+            return newsDate == selectedDate;
+        }).ToList();
+
+        if (filteredNews.Count == 0)
+        {
+            // If no news for exact date, show news from that week
+            var startOfWeek = selectedDate.AddDays(-(int)selectedDate.DayOfWeek);
+            var endOfWeek = startOfWeek.AddDays(7);
+
+            filteredNews = _allNews.Where(n =>
+            {
+                var newsDate = DateTimeOffset.FromUnixTimeSeconds(n.Datetime).LocalDateTime.Date;
+                return newsDate >= startOfWeek && newsDate < endOfWeek;
+            }).ToList();
+        }
+
+        DisplayNews(filteredNews);
     }
 }
