@@ -471,44 +471,46 @@
         <Setter Property="SelectedTabColor" Value="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource Gray200}}" />
     </Style>
 
-    <!-- Custom Modern Styles -->
+    <!-- Glassmorphism Styles -->
     <Style x:Key="StockCardStyle" TargetType="Frame">
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#1C1C1C}"/>
-        <Setter Property="BorderColor" Value="Transparent"/>
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#FCFCFC, Dark=#1F1F1F}"/>
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light=#E0E0E0, Dark=#3A3A3A}"/>
+        <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="Padding" Value="20"/>
         <Setter Property="Margin" Value="0,10"/>
-        <Setter Property="HasShadow" Value="True"/>
+        <Setter Property="HasShadow" Value="False"/>
     </Style>
 
-    <Style x:Key="GradientHeaderStyle" TargetType="Frame">
-        <Setter Property="Background" Value="{AppThemeBinding Light={StaticResource PrimaryGradient}, Dark={StaticResource PrimaryGradientDark}}"/>
-        <Setter Property="BorderColor" Value="Transparent"/>
-        <Setter Property="CornerRadius" Value="12"/>
+    <Style x:Key="GlassHeaderStyle" TargetType="Frame">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F0F4FF, Dark=#252B3D}"/>
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light=#C7D7FF, Dark=#3D4862}"/>
+        <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="Padding" Value="20"/>
-        <Setter Property="HasShadow" Value="True"/>
+        <Setter Property="HasShadow" Value="False"/>
     </Style>
 
-    <Style x:Key="GradientButtonStyle" TargetType="Button">
-        <Setter Property="Background" Value="{AppThemeBinding Light={StaticResource PrimaryGradient}, Dark={StaticResource PrimaryGradientDark}}"/>
+    <Style x:Key="GlassButtonStyle" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#6B7FDB, Dark=#5A6FC7}"/>
         <Setter Property="TextColor" Value="White"/>
-        <Setter Property="FontFamily" Value="OpenSansRegular"/>
-        <Setter Property="FontSize" Value="14"/>
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="14,10"/>
-        <Setter Property="MinimumHeightRequest" Value="44"/>
+        <Setter Property="FontFamily" Value="Roboto"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontAttributes" Value="Bold"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="16,12"/>
+        <Setter Property="MinimumHeightRequest" Value="48"/>
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="CommonStates">
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="PointerOver">
                         <VisualState.Setters>
-                            <Setter Property="Scale" Value="1.02" />
+                            <Setter Property="Opacity" Value="0.8" />
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Pressed">
                         <VisualState.Setters>
-                            <Setter Property="Scale" Value="0.95" />
+                            <Setter Property="Opacity" Value="0.6" />
+                            <Setter Property="Scale" Value="0.98" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -517,12 +519,16 @@
     </Style>
 
     <Style x:Key="SubtleCardStyle" TargetType="Frame">
-        <Setter Property="Background" Value="{AppThemeBinding Light={StaticResource CardGradientLight}, Dark={StaticResource CardGradientDark}}"/>
-        <Setter Property="BorderColor" Value="Transparent"/>
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F8F9FA, Dark=#1A1A1A}"/>
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light=#E0E0E0, Dark=#2A2A2A}"/>
+        <Setter Property="CornerRadius" Value="14"/>
         <Setter Property="Padding" Value="16"/>
         <Setter Property="Margin" Value="0,8"/>
         <Setter Property="HasShadow" Value="False"/>
     </Style>
+
+    <!-- Backward compatibility (old gradient styles point to glass styles) -->
+    <Style x:Key="GradientHeaderStyle" TargetType="Frame" BasedOn="{StaticResource GlassHeaderStyle}"/>
+    <Style x:Key="GradientButtonStyle" TargetType="Button" BasedOn="{StaticResource GlassButtonStyle}"/>
 
 </ResourceDictionary>

@@ -25,7 +25,7 @@
                 Text="Add Selected to Watchlist"
                 Clicked="OnAddToWatchlistClicked"
                 IsVisible="False"
-                Style="{StaticResource GradientButtonStyle}"
+                Style="{StaticResource GlassButtonStyle}"
                 Grid.Row="2"/>
 
         <!-- Search Results ListView -->

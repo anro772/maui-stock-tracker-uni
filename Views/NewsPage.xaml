@@ -11,7 +11,7 @@
             <Button x:Name="FilterButton"
                     Text="Category: General"
                     Clicked="OnFilterClicked"
-                    Style="{StaticResource GradientButtonStyle}"
+                    Style="{StaticResource GlassButtonStyle}"
                     Grid.Column="0"/>
             <DatePicker x:Name="NewsDatePicker"
                        Date="{x:Static x:DateTime.Now}"

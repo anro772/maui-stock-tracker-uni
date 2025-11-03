@@ -22,7 +22,7 @@
                 <Button x:Name="SetAlertButton"
                         Text="Set Alert"
                         Clicked="OnSetAlertClicked"
-                        Style="{StaticResource GradientButtonStyle}"
+                        Style="{StaticResource GlassButtonStyle}"
                         Grid.Column="2"
                         Padding="12,8"/>
                 <Button x:Name="RemoveButton"

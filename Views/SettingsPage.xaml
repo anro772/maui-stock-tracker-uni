@@ -8,11 +8,10 @@
         <VerticalStackLayout Padding="16" Spacing="16">
 
             <!-- App Logo/Header -->
-            <Frame Style="{StaticResource GradientHeaderStyle}">
+            <Frame Style="{StaticResource GlassHeaderStyle}">
                 <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
-                    <Image Source="chart_up.png"
-                           WidthRequest="80"
-                           HeightRequest="80"/>
+                    <Label Text="📈"
+                           FontSize="60"/>
                     <Label Text="Stock Tracker"
                            FontSize="24"
                            FontAttributes="Bold"
@@ -82,7 +81,7 @@
 
                     <Button Text="Save API Key"
                            Clicked="OnSaveApiKeyClicked"
-                           Style="{StaticResource GradientButtonStyle}"/>
+                           Style="{StaticResource GlassButtonStyle}"/>
                 </VerticalStackLayout>
             </Frame>
 

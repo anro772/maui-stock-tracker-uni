@@ -151,7 +151,7 @@ public partial class NewsPage : ContentPage
             BorderColor = Colors.Transparent,
             Content = new Image
             {
-                Source = !string.IsNullOrEmpty(news.Image) ? news.Image : "chart_up.png",
+                Source = !string.IsNullOrEmpty(news.Image) ? news.Image : null,
                 Aspect = Aspect.AspectFill
             }
         };
