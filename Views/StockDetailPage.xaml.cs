@@ -78,7 +78,15 @@ public partial class StockDetailPage : ContentPage
 
     private void ResetCancellationToken()
     {
-        _cancellationTokenSource?.Cancel();
+        try
+        {
+            _cancellationTokenSource?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // Already disposed, ignore
+        }
+
         _cancellationTokenSource?.Dispose();
         _cancellationTokenSource = new CancellationTokenSource();
     }
@@ -86,9 +94,19 @@ public partial class StockDetailPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        _cancellationTokenSource?.Cancel();
+
+        // Cancel any pending operations and clean up
+        try
+        {
+            _cancellationTokenSource?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // Already disposed, ignore
+        }
+
         _cancellationTokenSource?.Dispose();
-        _cancellationTokenSource = new CancellationTokenSource();
+        _cancellationTokenSource = null; // Don't recreate when page is being disposed
     }
 
     private async Task LoadStockDataAsync()
@@ -228,33 +246,47 @@ public partial class StockDetailPage : ContentPage
                 }
             }
 
-            _series.Clear();
-            _series.Add(new LineSeries<DateTimePoint>
+            if (!token.IsCancellationRequested && _series != null)
             {
-                Values = values,
-                Fill = null,
-                GeometrySize = 0,
-                LineSmoothness = 0.5,
-                Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 },
-                TooltipLabelFormatter = (point) => $"{point.Model.DateTime:g}: {point.PrimaryValue:C2}"
-            });
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Failed to load chart: {ex.Message}");
-            if (!token.IsCancellationRequested)
-            {
-                var demoValues = GenerateDemoChartData();
                 _series.Clear();
                 _series.Add(new LineSeries<DateTimePoint>
                 {
-                    Values = demoValues,
+                    Values = values,
                     Fill = null,
                     GeometrySize = 0,
                     LineSmoothness = 0.5,
                     Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 },
                     TooltipLabelFormatter = (point) => $"{point.Model.DateTime:g}: {point.PrimaryValue:C2}"
                 });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            Debug.WriteLine("[CHART] Load cancelled - page navigating away");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[CHART] Failed to load chart: {ex.Message}");
+            if (!token.IsCancellationRequested && _series != null)
+            {
+                try
+                {
+                    var demoValues = GenerateDemoChartData();
+                    _series.Clear();
+                    _series.Add(new LineSeries<DateTimePoint>
+                    {
+                        Values = demoValues,
+                        Fill = null,
+                        GeometrySize = 0,
+                        LineSmoothness = 0.5,
+                        Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 },
+                        TooltipLabelFormatter = (point) => $"{point.Model.DateTime:g}: {point.PrimaryValue:C2}"
+                    });
+                }
+                catch (Exception fallbackEx)
+                {
+                    Debug.WriteLine($"[CHART] Failed to set fallback chart: {fallbackEx.Message}");
+                }
             }
         }
     }
@@ -326,11 +358,21 @@ public partial class StockDetailPage : ContentPage
 
     private async void OnTimeRangeChanged(object sender, EventArgs e)
     {
-        if (_isInitialPageLoad)
+        if (_isInitialPageLoad || _cancellationTokenSource == null)
             return;
 
-        ResetCancellationToken();
-        await LoadChartDataAsync(_cancellationTokenSource.Token);
+        try
+        {
+            ResetCancellationToken();
+            if (_cancellationTokenSource != null)
+            {
+                await LoadChartDataAsync(_cancellationTokenSource.Token);
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[CHART] Error in OnTimeRangeChanged: {ex.Message}");
+        }
     }
 
     private async void OnAddToWatchlistClicked(object sender, EventArgs e)
