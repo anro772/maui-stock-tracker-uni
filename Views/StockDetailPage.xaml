@@ -3,7 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui"
              x:Class="maui.Views.StockDetailPage"
-             Title="Stock Details">
+             Title="Stock Details"
+             
+             xmlns:maui="http://schemas.microsoft.com/dotnet/2021/maui">
 
     <ScrollView>
         <Grid RowDefinitions="Auto,Auto,Auto,400,Auto" Padding="20" RowSpacing="15">
@@ -42,9 +44,9 @@
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Grid.Row="1">
                 <Picker x:Name="TimeRangePicker"
-                       Title="Select Range"
-                       SelectedIndexChanged="OnTimeRangeChanged"
-                       Grid.Column="0">
+                        Title="Select Range"
+                        SelectedIndexChanged="OnTimeRangeChanged"
+                        Grid.Column="0">
                     <Picker.ItemsSource>
                         <x:Array Type="{x:Type x:String}">
                             <x:String>1 Day</x:String>
@@ -56,12 +58,12 @@
                     </Picker.ItemsSource>
                 </Picker>
                 <Button x:Name="AddToWatchlistButton"
-                       Text="Add to Watchlist"
-                       Clicked="OnAddToWatchlistClicked"
-                       BackgroundColor="{StaticResource Primary}"
-                       TextColor="White"
-                       CornerRadius="8"
-                       Grid.Column="1"/>
+                        Text="Add to Watchlist"
+                        Clicked="OnAddToWatchlistClicked"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        CornerRadius="8"
+                        Grid.Column="1"/>
             </Grid>
 
             <Label Text="Price Chart"
@@ -73,8 +75,10 @@
                    CornerRadius="10"
                    Padding="10"
                    Grid.Row="3">
+
                 <lvc:CartesianChart x:Name="PriceChart"
-                                    HeightRequest="350"/>
+                                    HeightRequest="350"
+                                    maui:HandlerProperties.DisconnectPolicy="Manual"/>
             </Frame>
 
             <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15" Grid.Row="4">

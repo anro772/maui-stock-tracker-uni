@@ -98,28 +98,25 @@ public partial class StockDetailPage : ContentPage
         _cancellationTokenSource = new CancellationTokenSource();
     }
 
-    // *** THIS IS THE PRIMARY FIX ***
-    // This override is called *before* the page is disposed,
-    // giving us a safe window to unbind the chart.
+    // This is called *before* the page is torn down.
+    // This is the correct place to safely clean up the chart.
     protected override void OnNavigatingFrom(NavigatingFromEventArgs e)
     {
         base.OnNavigatingFrom(e);
 
-        // 1. Mark as disposing immediately.
         _isDisposing = true;
 
-        // 2. Cancel all in-flight async operations
         try
         {
             _cancellationTokenSource?.Cancel();
         }
-        catch (ObjectDisposedException)
-        {
-            // Already disposed, ignore 
-        }
+        catch (ObjectDisposedException) { }
 
-        // 3. Synchronously unbind the chart's data source *before*
-        // the native control begins disposal. This runs on the UI thread.
+        // Because of the XAML fix (DisconnectPolicy="Manual"),
+        // MAUI won't try to disconnect the handler.
+        // We now manually clear the chart's data to be safe.
+        // This prevents any late-arriving async calls from
+        // trying to update a chart that is being navigated away from.
         try
         {
             if (PriceChart != null)
@@ -128,19 +125,14 @@ public partial class StockDetailPage : ContentPage
                 PriceChart.XAxes = null;
                 PriceChart.YAxes = null;
             }
-            // Once unbound, clear the collection. Any late-arriving
-            // async calls will now update an unbound collection.
             _series?.Clear();
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[DISPOSE] Error in OnNavigatingFrom: {ex.Message}");
-            // If this fails, the page is already in a bad state.
         }
     }
 
-
-    // OnDisappearing is now only responsible for final object disposal
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
@@ -163,13 +155,11 @@ public partial class StockDetailPage : ContentPage
 
         try
         {
-            // Guard before UI update
             if (token.IsCancellationRequested || _isDisposing) return;
             SymbolLabel.Text = _symbol;
 
             _currentQuote = await _finnhubService.GetQuoteAsync(_symbol);
 
-            // Guard after await and before UI update
             if (token.IsCancellationRequested || _isDisposing) return;
 
             if (_currentQuote != null)
@@ -185,7 +175,6 @@ public partial class StockDetailPage : ContentPage
 
             var profile = await _finnhubService.GetCompanyProfileAsync(_symbol);
 
-            // Guard after await and before UI update
             if (token.IsCancellationRequested || _isDisposing) return;
 
             if (profile != null)
@@ -203,7 +192,6 @@ public partial class StockDetailPage : ContentPage
         }
         catch (Exception ex)
         {
-            // Guard before showing alert
             if (!token.IsCancellationRequested && !_isDisposing)
                 await DisplayAlert("Error", $"Failed to load stock data: {ex.Message}", "OK");
         }
@@ -293,12 +281,10 @@ public partial class StockDetailPage : ContentPage
                 }
             }
 
-            // Guard before dispatching to UI thread
             if (token.IsCancellationRequested || _isDisposing) return;
 
             await MainThread.InvokeOnMainThreadAsync(() =>
             {
-                // Final critical guard clause on the UI thread
                 if (_isDisposing || _series == null) return;
 
                 try
@@ -316,7 +302,6 @@ public partial class StockDetailPage : ContentPage
                 }
                 catch (Exception ex)
                 {
-                    // This catch is important if the OnNavigatingFrom failed
                     Debug.WriteLine($"[CHART] Error updating series: {ex.Message}");
                 }
             });
@@ -329,7 +314,6 @@ public partial class StockDetailPage : ContentPage
         {
             Debug.WriteLine($"[CHART] Failed to load chart: {ex.Message}");
 
-            // Guard before dispatching fallback to UI thread
             if (!token.IsCancellationRequested && !_isDisposing && _series != null)
             {
                 try
@@ -337,7 +321,6 @@ public partial class StockDetailPage : ContentPage
                     var demoValues = GenerateDemoChartData();
                     await MainThread.InvokeOnMainThreadAsync(() =>
                     {
-                        // Final critical guard clause on the UI thread
                         if (_isDisposing || _series == null) return;
 
                         try
@@ -456,7 +439,6 @@ public partial class StockDetailPage : ContentPage
 
     private async void OnAddToWatchlistClicked(object sender, EventArgs e)
     {
-        // Don't allow action if page is closing
         if (_isDisposing) return;
 
         try
@@ -470,7 +452,6 @@ public partial class StockDetailPage : ContentPage
 
             var quote = _currentQuote ?? await _finnhubService.GetQuoteAsync(_symbol);
 
-            // Check again after await
             if (_isDisposing) return;
 
             var watchlistStock = new WatchlistStock
