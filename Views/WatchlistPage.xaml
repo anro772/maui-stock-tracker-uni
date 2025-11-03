@@ -90,7 +90,7 @@
                                    BorderColor="#E0E0E0"
                                    CornerRadius="8">
                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                                    <Image Source="{Binding TrendImage}"
+                                    <Image Source="{Binding AvatarSource}"
                                            WidthRequest="30"
                                            HeightRequest="30"
                                            Grid.Column="0"/>

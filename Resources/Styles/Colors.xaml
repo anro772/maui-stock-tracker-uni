@@ -42,4 +42,31 @@
     <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
     <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
     <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+
+    <!-- Modern Gradient Brushes -->
+    <LinearGradientBrush x:Key="PrimaryGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#7B2CBF" Offset="0.0"/>
+        <GradientStop Color="#5A67D8" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PrimaryGradientDark" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#9D50E0" Offset="0.0"/>
+        <GradientStop Color="#7D8FF5" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#F59E0B" Offset="0.0"/>
+        <GradientStop Color="#EF4444" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="CardGradientLight" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFFFF" Offset="0.0"/>
+        <GradientStop Color="#F9FAFB" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="CardGradientDark" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#2A2A2A" Offset="0.0"/>
+        <GradientStop Color="#1C1C1C" Offset="1.0"/>
+    </LinearGradientBrush>
+
 </ResourceDictionary>

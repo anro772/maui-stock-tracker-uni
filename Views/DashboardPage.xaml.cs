@@ -1,4 +1,5 @@
 using maui.Services;
+using maui.Helpers;
 using System.Collections.ObjectModel;
 
 namespace maui.Views;
@@ -60,7 +61,7 @@ public partial class DashboardPage : ContentPage
                         CompanyName = GetCompanyName(symbol),
                         Price = quote.CurrentPrice,
                         Change = quote.PercentChange,
-                        ImageSource = "chart_up.png"
+                        AvatarSource = StockAvatarHelper.GenerateAvatar(symbol, 40)
                     });
                 }
             }
@@ -116,6 +117,6 @@ public class PopularStock
     public string CompanyName { get; set; }
     public double Price { get; set; }
     public double Change { get; set; }
-    public string ImageSource { get; set; }
+    public ImageSource AvatarSource { get; set; }
     public Color ChangeColor => Change >= 0 ? Colors.Green : Colors.Red;
 }

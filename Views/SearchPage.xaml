@@ -44,7 +44,7 @@
                             <Grid Padding="15,10"
                                   ColumnDefinitions="Auto,*,Auto"
                                   ColumnSpacing="10">
-                                <Image Source="{Binding ImageSource}"
+                                <Image Source="{Binding AvatarSource}"
                                        WidthRequest="40"
                                        HeightRequest="40"
                                        Grid.Column="0"/>

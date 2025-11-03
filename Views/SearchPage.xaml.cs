@@ -1,5 +1,6 @@
 using maui.Services;
 using maui.Models;
+using maui.Helpers;
 using System.Collections.ObjectModel;
 
 namespace maui.Views;
@@ -61,7 +62,7 @@ public partial class SearchPage : ContentPage
                         Symbol = result.Symbol,
                         Description = result.Description,
                         Type = result.Type,
-                        ImageSource = "chart_up.png"
+                        AvatarSource = StockAvatarHelper.GenerateAvatar(result.Symbol, 40)
                     });
                 }
                 ResultsCountLabel.Text = $"Found {results.Count} results (showing {_searchResults.Count})";
@@ -137,5 +138,5 @@ public class SearchResultItem
     public string Symbol { get; set; }
     public string Description { get; set; }
     public string Type { get; set; }
-    public string ImageSource { get; set; }
+    public ImageSource AvatarSource { get; set; }
 }

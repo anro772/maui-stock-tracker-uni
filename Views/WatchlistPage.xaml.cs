@@ -1,5 +1,6 @@
 using maui.Services;
 using maui.Models;
+using maui.Helpers;
 using System.Collections.ObjectModel;
 
 namespace maui.Views;
@@ -62,7 +63,7 @@ public partial class WatchlistPage : ContentPage
                     CurrentPrice = stock.CurrentPrice,
                     PriceAlert = stock.PriceAlert,
                     LastUpdated = stock.LastUpdated,
-                    TrendImage = "chart_up.png"
+                    AvatarSource = StockAvatarHelper.GenerateAvatar(stock.Symbol, 30)
                 });
             }
         }
@@ -177,7 +178,7 @@ public class WatchlistItemViewModel
     public double CurrentPrice { get; set; }
     public double? PriceAlert { get; set; }
     public DateTime LastUpdated { get; set; }
-    public string TrendImage { get; set; }
+    public ImageSource AvatarSource { get; set; }
 
     public string PriceDisplay => $"${CurrentPrice:F2}";
     public string LastUpdatedDisplay => $"Updated: {LastUpdated:HH:mm}";
