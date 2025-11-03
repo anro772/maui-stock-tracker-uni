@@ -102,7 +102,7 @@ public partial class StockDetailPage : ContentPage
     {
         try
         {
-            if (_cancellationTokenSource.Token.IsCancellationRequested)
+            if (_cancellationTokenSource == null || _cancellationTokenSource.Token.IsCancellationRequested)
                 return;
 
             var (from, to, resolution) = GetTimeRangeParameters();
