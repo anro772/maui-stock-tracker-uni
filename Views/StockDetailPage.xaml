@@ -8,7 +8,6 @@
     <ScrollView>
         <Grid RowDefinitions="Auto,Auto,Auto,400,Auto" Padding="20" RowSpacing="15">
 
-            <!-- Stock Header -->
             <Frame BackgroundColor="{StaticResource Primary}"
                    BorderColor="Transparent"
                    CornerRadius="10"
@@ -41,7 +40,6 @@
                 </Grid>
             </Frame>
 
-            <!-- Time Range Picker -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Grid.Row="1">
                 <Picker x:Name="TimeRangePicker"
                        Title="Select Range"
@@ -66,22 +64,19 @@
                        Grid.Column="1"/>
             </Grid>
 
-            <!-- Chart Label -->
             <Label Text="Price Chart"
                    FontSize="18"
                    FontAttributes="Bold"
                    Grid.Row="2"/>
 
-            <!-- Price Chart (LiveCharts) -->
             <Frame BorderColor="#E0E0E0"
                    CornerRadius="10"
                    Padding="10"
                    Grid.Row="3">
                 <lvc:CartesianChart x:Name="PriceChart"
-                                   HeightRequest="350"/>
+                                    HeightRequest="350"/>
             </Frame>
 
-            <!-- Stock Stats Grid -->
             <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15" Grid.Row="4">
                 <Grid ColumnDefinitions="*,*"
                       RowDefinitions="Auto,Auto,Auto,Auto"

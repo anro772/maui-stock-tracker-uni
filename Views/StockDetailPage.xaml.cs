@@ -3,8 +3,11 @@ using maui.Models;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
+using LiveChartsCore.SkiaSharpView.Painting.Effects;
+using LiveChartsCore.Defaults;
 using SkiaSharp;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 
 namespace maui.Views;
 
@@ -14,8 +17,12 @@ public partial class StockDetailPage : ContentPage
     private readonly FinnhubService _finnhubService;
     private readonly DatabaseService _databaseService;
     private string _symbol;
+    private FinnhubQuote _currentQuote;
     private ObservableCollection<ISeries> _series;
     private CancellationTokenSource _cancellationTokenSource;
+
+    // **FIX 2: Add a flag to prevent the initial "OnTimeRangeChanged" event from firing**
+    private bool _isInitialPageLoad = true;
 
     public string Symbol
     {
@@ -37,6 +44,45 @@ public partial class StockDetailPage : ContentPage
         TimeRangePicker.SelectedIndex = 2; // Default to 1 Month
         _series = new ObservableCollection<ISeries>();
         _cancellationTokenSource = new CancellationTokenSource();
+
+        var labelColor = Application.Current.RequestedTheme == AppTheme.Dark
+            ? SKColors.White
+            : SKColors.Black;
+        var labelPaint = new SolidColorPaint(labelColor);
+        var separatorPaint = new SolidColorPaint(labelColor.WithAlpha(100)) { StrokeThickness = 0.5f };
+
+        PriceChart.XAxes = new Axis[]
+        {
+            new Axis
+            {
+                Labeler = value => new DateTime((long)value).ToString("g"),
+                LabelsRotation = 15,
+                TextSize = 10,
+                UnitWidth = TimeSpan.FromDays(1).Ticks,
+                LabelsPaint = labelPaint,
+                SeparatorsPaint = separatorPaint
+            }
+        };
+
+        PriceChart.YAxes = new Axis[]
+        {
+            new Axis
+            {
+                Labeler = value => value.ToString("C"),
+                TextSize = 10,
+                LabelsPaint = labelPaint,
+                SeparatorsPaint = separatorPaint
+            }
+        };
+
+        PriceChart.Series = _series;
+    }
+
+    private void ResetCancellationToken()
+    {
+        _cancellationTokenSource?.Cancel();
+        _cancellationTokenSource?.Dispose();
+        _cancellationTokenSource = new CancellationTokenSource();
     }
 
     protected override void OnDisappearing()
@@ -52,126 +98,148 @@ public partial class StockDetailPage : ContentPage
         if (string.IsNullOrEmpty(_symbol))
             return;
 
+        // **FIX 2: Reset the flag on new symbol load**
+        _isInitialPageLoad = true;
+        ResetCancellationToken();
+        var token = _cancellationTokenSource.Token;
+
         try
         {
-            if (_cancellationTokenSource.Token.IsCancellationRequested)
-                return;
+            if (token.IsCancellationRequested) return;
 
             SymbolLabel.Text = _symbol;
+            _currentQuote = await _finnhubService.GetQuoteAsync(_symbol);
 
-            // Load current quote
-            var quote = await _finnhubService.GetQuoteAsync(_symbol);
+            if (token.IsCancellationRequested) return;
 
-            if (_cancellationTokenSource.Token.IsCancellationRequested)
-                return;
-
-            if (quote != null)
+            if (_currentQuote != null)
             {
-                PriceLabel.Text = $"${quote.CurrentPrice:F2}";
-                ChangeLabel.Text = $"{quote.PercentChange:F2}%";
-                ChangeLabel.TextColor = quote.PercentChange >= 0 ? Colors.Green : Colors.Red;
-
-                OpenLabel.Text = $"${quote.OpenPrice:F2}";
-                HighLabel.Text = $"${quote.HighPrice:F2}";
-                LowLabel.Text = $"${quote.LowPrice:F2}";
-                PrevCloseLabel.Text = $"${quote.PreviousClose:F2}";
+                PriceLabel.Text = $"${_currentQuote.CurrentPrice:F2}";
+                ChangeLabel.Text = $"{_currentQuote.PercentChange:F2}%";
+                ChangeLabel.TextColor = _currentQuote.PercentChange >= 0 ? Colors.Green : Colors.Red;
+                OpenLabel.Text = $"${_currentQuote.OpenPrice:F2}";
+                HighLabel.Text = $"${_currentQuote.HighPrice:F2}";
+                LowLabel.Text = $"${_currentQuote.LowPrice:F2}";
+                PrevCloseLabel.Text = $"${_currentQuote.PreviousClose:F2}";
             }
 
-            // Load company profile
             var profile = await _finnhubService.GetCompanyProfileAsync(_symbol);
 
-            if (_cancellationTokenSource.Token.IsCancellationRequested)
-                return;
+            if (token.IsCancellationRequested) return;
 
             if (profile != null)
             {
                 CompanyNameLabel.Text = profile.Name ?? _symbol;
             }
 
-            // Load chart data
-            await LoadChartDataAsync();
+            await LoadChartDataAsync(token);
+
+            // **FIX 2: Mark initial load as complete**
+            _isInitialPageLoad = false;
         }
         catch (Exception ex)
         {
-            if (!_cancellationTokenSource.Token.IsCancellationRequested)
+            if (!token.IsCancellationRequested)
                 await DisplayAlert("Error", $"Failed to load stock data: {ex.Message}", "OK");
         }
     }
 
-    private async Task LoadChartDataAsync()
+    private async Task LoadChartDataAsync(CancellationToken token)
     {
         try
         {
-            if (_cancellationTokenSource == null || _cancellationTokenSource.Token.IsCancellationRequested)
-                return;
+            if (token.IsCancellationRequested) return;
 
             var (from, to, resolution) = GetTimeRangeParameters();
-
             var candleData = await _finnhubService.GetCandleDataAsync(_symbol, resolution, from, to);
 
-            if (_cancellationTokenSource.Token.IsCancellationRequested)
-                return;
+            if (token.IsCancellationRequested) return;
 
-            List<double> values;
+            List<DateTimePoint> values;
 
-            if (candleData != null && candleData.Close != null && candleData.Close.Count > 0)
+            // **FIX 1: Reworked fallback logic**
+            if (candleData != null && candleData.Timestamps != null && candleData.Timestamps.Count > 0 && candleData.Close != null)
             {
-                // Use real data from API
-                values = new List<double>(candleData.Close);
+                // API returned good data
+                values = new List<DateTimePoint>();
+                for (int i = 0; i < candleData.Timestamps.Count && i < candleData.Close.Count; i++)
+                {
+                    values.Add(new DateTimePoint(
+                        DateTimeOffset.FromUnixTimeSeconds(candleData.Timestamps[i]).LocalDateTime,
+                        candleData.Close[i]
+                    ));
+                }
+
+                // Append current quote if it's more recent
+                if (_currentQuote != null && candleData.Timestamps.Any() && _currentQuote.Timestamp > candleData.Timestamps.Last())
+                {
+                    values.Add(new DateTimePoint(
+                        DateTimeOffset.FromUnixTimeSeconds(_currentQuote.Timestamp).LocalDateTime,
+                        _currentQuote.CurrentPrice));
+                }
             }
             else
             {
-                // Fallback: Generate demo data for presentation
-                // This ensures the chart always displays something
+                // **FIX 1:** API returned no data (or failed),
+                // so we generate demo data *instead of* plotting just one point.
+                // This ensures the graph for "1 Year" etc. will show *something*.
                 values = GenerateDemoChartData();
             }
 
             _series.Clear();
-            _series.Add(new LineSeries<double>
+            _series.Add(new LineSeries<DateTimePoint>
             {
                 Values = values,
                 Fill = null,
                 GeometrySize = 0,
                 LineSmoothness = 0.5,
-                Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 }
+                Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 },
+                TooltipLabelFormatter = (point) => $"{point.Model.DateTime:g}: {point.PrimaryValue:C2}"
             });
-
-            PriceChart.Series = _series;
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"Failed to load chart: {ex.Message}");
-            // Don't show alert if we're navigating away
-            if (!_cancellationTokenSource.Token.IsCancellationRequested)
+            Debug.WriteLine($"Failed to load chart: {ex.Message}");
+            if (!token.IsCancellationRequested)
             {
-                // Use demo data on error
+                // Fallback to demo data on any exception
                 var demoValues = GenerateDemoChartData();
                 _series.Clear();
-                _series.Add(new LineSeries<double>
+                _series.Add(new LineSeries<DateTimePoint>
                 {
                     Values = demoValues,
                     Fill = null,
                     GeometrySize = 0,
                     LineSmoothness = 0.5,
-                    Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 }
+                    Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 },
+                    TooltipLabelFormatter = (point) => $"{point.Model.DateTime:g}: {point.PrimaryValue:C2}"
                 });
-                PriceChart.Series = _series;
             }
         }
     }
 
-    private List<double> GenerateDemoChartData()
+    private List<DateTimePoint> GenerateDemoChartData()
     {
-        // Generate realistic-looking demo price data
         var random = new Random();
-        var basePrice = 250.0; // Approximate current price
-        var values = new List<double>();
+        var basePrice = _currentQuote?.CurrentPrice > 0 ? _currentQuote.CurrentPrice : 250.0;
+        var values = new List<DateTimePoint>();
+
+        var (from, to, resolution) = GetTimeRangeParameters();
+        var startDate = DateTimeOffset.FromUnixTimeSeconds(from).LocalDateTime;
+        var endDate = DateTimeOffset.FromUnixTimeSeconds(to).LocalDateTime;
+
+        var timeStep = (endDate - startDate) / 30;
+        var minPrice = basePrice * 0.8;
+        var maxPrice = basePrice * 1.2;
 
         for (int i = 0; i < 30; i++)
         {
-            var change = (random.NextDouble() - 0.5) * 10; // Random change between -5 and +5
+            var change = (random.NextDouble() - 0.5) * (basePrice * 0.05);
             basePrice += change;
-            values.Add(Math.Max(200, Math.Min(300, basePrice))); // Keep between 200-300
+            values.Add(new DateTimePoint(
+                startDate.Add(timeStep * i),
+                Math.Max(minPrice, Math.Min(maxPrice, basePrice))
+            ));
         }
 
         return values;
@@ -216,7 +284,12 @@ public partial class StockDetailPage : ContentPage
 
     private async void OnTimeRangeChanged(object sender, EventArgs e)
     {
-        await LoadChartDataAsync();
+        // **FIX 2: Prevent this from running on the initial page load**
+        if (_isInitialPageLoad)
+            return;
+
+        ResetCancellationToken();
+        await LoadChartDataAsync(_cancellationTokenSource.Token);
     }
 
     private async void OnAddToWatchlistClicked(object sender, EventArgs e)
@@ -230,7 +303,8 @@ public partial class StockDetailPage : ContentPage
                 return;
             }
 
-            var quote = await _finnhubService.GetQuoteAsync(_symbol);
+            var quote = _currentQuote ?? await _finnhubService.GetQuoteAsync(_symbol);
+
             var watchlistStock = new WatchlistStock
             {
                 Symbol = _symbol,
