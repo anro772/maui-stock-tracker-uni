@@ -23,7 +23,7 @@ A cross-platform stock market tracking application built with .NET MAUI for Andr
 ## API Information
 
 **Primary API:** Finnhub Stock API (https://finnhub.io/)
-- **API Key:** `d3gorbpr01qpep67phl0d3gorbpr01qpep67phlg`
+- **API Key:** `d43umb9r01qge0cvm030d43umb9r01qge0cvm03g`
 - **Rate Limit:** 60 calls/minute (free tier)
 - **Endpoints to use:**
   - `/quote` - Real-time stock quotes
