@@ -153,27 +153,23 @@ public partial class StockDetailPage : ContentPage
 
             List<DateTimePoint> values;
 
-            // **THE CHANGE: Check for High and Low data, not Close data.**
             if (candleData != null && candleData.Timestamps != null &&
-                candleData.High != null && candleData.Low != null && // Check for H and L
+                candleData.High != null && candleData.Low != null &&
                 candleData.Timestamps.Count > 0 &&
-                candleData.Timestamps.Count == candleData.High.Count && // Ensure counts match
-                candleData.Timestamps.Count == candleData.Low.Count) // Ensure counts match
+                candleData.Timestamps.Count == candleData.High.Count &&
+                candleData.Timestamps.Count == candleData.Low.Count)
             {
-                // API returned good data
                 values = new List<DateTimePoint>();
                 for (int i = 0; i < candleData.Timestamps.Count; i++)
                 {
-                    // **THE CHANGE: Plot the Mid-Price (High + Low) / 2**
                     var midPrice = (candleData.High[i] + candleData.Low[i]) / 2;
 
                     values.Add(new DateTimePoint(
                         DateTimeOffset.FromUnixTimeSeconds(candleData.Timestamps[i]).LocalDateTime,
-                        midPrice // Use the new mid-price
+                        midPrice
                     ));
                 }
 
-                // Append current quote if it's more recent
                 if (_currentQuote != null && candleData.Timestamps.Any() && _currentQuote.Timestamp > candleData.Timestamps.Last())
                 {
                     values.Add(new DateTimePoint(
@@ -183,7 +179,6 @@ public partial class StockDetailPage : ContentPage
             }
             else
             {
-                // API returned no data (or incomplete data), so generate demo data.
                 values = GenerateDemoChartData();
             }
 
@@ -203,7 +198,6 @@ public partial class StockDetailPage : ContentPage
             Debug.WriteLine($"Failed to load chart: {ex.Message}");
             if (!token.IsCancellationRequested)
             {
-                // Fallback to demo data on any exception
                 var demoValues = GenerateDemoChartData();
                 _series.Clear();
                 _series.Add(new LineSeries<DateTimePoint>
@@ -246,6 +240,7 @@ public partial class StockDetailPage : ContentPage
         return values;
     }
 
+    // **THIS IS THE UPDATED METHOD**
     private (long from, long to, string resolution) GetTimeRangeParameters()
     {
         var to = DateTimeOffset.Now.ToUnixTimeSeconds();
@@ -256,27 +251,27 @@ public partial class StockDetailPage : ContentPage
         {
             case 0: // 1 Day
                 from = DateTimeOffset.Now.AddDays(-1).ToUnixTimeSeconds();
-                resolution = "5";
+                resolution = "5"; // 5-minute intervals
                 break;
             case 1: // 1 Week
                 from = DateTimeOffset.Now.AddDays(-7).ToUnixTimeSeconds();
-                resolution = "15";
+                resolution = "60"; // CHANGED: Hourly intervals (was "15")
                 break;
             case 2: // 1 Month
                 from = DateTimeOffset.Now.AddMonths(-1).ToUnixTimeSeconds();
-                resolution = "60";
+                resolution = "D";  // CHANGED: Daily intervals (was "60")
                 break;
             case 3: // 1 Year
                 from = DateTimeOffset.Now.AddYears(-1).ToUnixTimeSeconds();
-                resolution = "D";
+                resolution = "W";  // CHANGED: Weekly intervals (was "D")
                 break;
             case 4: // 5 Years
                 from = DateTimeOffset.Now.AddYears(-5).ToUnixTimeSeconds();
-                resolution = "W";
+                resolution = "W";  // Weekly intervals
                 break;
             default:
                 from = DateTimeOffset.Now.AddMonths(-1).ToUnixTimeSeconds();
-                resolution = "60";
+                resolution = "D";  // CHANGED: Daily intervals (was "60")
                 break;
         }
 
