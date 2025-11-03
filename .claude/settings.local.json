@@ -12,7 +12,8 @@
       "Bash(dir:*)",
       "Skill(superpowers:verification-before-completion)",
       "Skill(superpowers:systematic-debugging)",
-      "WebSearch"
+      "WebSearch",
+      "WebFetch(domain:www.alphavantage.co)"
     ]
   },
   "outputStyle": "default"

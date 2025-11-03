@@ -153,12 +153,14 @@ public partial class StockDetailPage : ContentPage
 
             List<DateTimePoint> values;
 
+            // Try Finnhub data first
             if (candleData != null && candleData.Timestamps != null &&
                 candleData.High != null && candleData.Low != null &&
                 candleData.Timestamps.Count > 0 &&
                 candleData.Timestamps.Count == candleData.High.Count &&
                 candleData.Timestamps.Count == candleData.Low.Count)
             {
+                Debug.WriteLine("[CHART] Using Finnhub data");
                 values = new List<DateTimePoint>();
                 for (int i = 0; i < candleData.Timestamps.Count; i++)
                 {
@@ -179,7 +181,35 @@ public partial class StockDetailPage : ContentPage
             }
             else
             {
-                values = GenerateDemoChartData();
+                // Finnhub failed, try Twelve Data API (real historical data)
+                Debug.WriteLine("[CHART] Finnhub unavailable, trying Twelve Data API");
+                var twelveData = await _finnhubService.GetTimeSeriesFromTwelveDataAsync(_symbol, 100);
+
+                if (token.IsCancellationRequested) return;
+
+                if (twelveData?.Values != null && twelveData.Values.Count > 0)
+                {
+                    Debug.WriteLine($"[CHART] Using Twelve Data (real data): {twelveData.Values.Count} points");
+                    values = new List<DateTimePoint>();
+
+                    // Twelve Data returns newest first, so reverse it
+                    var sortedValues = twelveData.Values.OrderBy(v => DateTime.Parse(v.Datetime)).ToList();
+
+                    foreach (var value in sortedValues)
+                    {
+                        if (DateTime.TryParse(value.Datetime, out var dateTime) &&
+                            double.TryParse(value.Close, out var closePrice))
+                        {
+                            values.Add(new DateTimePoint(dateTime, closePrice));
+                        }
+                    }
+                }
+                else
+                {
+                    // Both APIs failed, use demo data
+                    Debug.WriteLine("[CHART] Both APIs failed, using demo data");
+                    values = GenerateDemoChartData();
+                }
             }
 
             _series.Clear();

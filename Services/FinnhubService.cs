@@ -7,6 +7,7 @@ namespace maui.Services
     public class FinnhubService
     {
         private readonly HttpClient _httpClient;
+        private readonly HttpClient _twelveDataClient;
         private const int RateLimitDelay = 1000; // 1 second between calls to respect rate limits
         private DateTime _lastCallTime = DateTime.MinValue;
 
@@ -15,6 +16,11 @@ namespace maui.Services
             _httpClient = new HttpClient
             {
                 BaseAddress = new Uri(Constants.FinnhubBaseUrl)
+            };
+
+            _twelveDataClient = new HttpClient
+            {
+                BaseAddress = new Uri(Constants.TwelveDataBaseUrl)
             };
         }
 
@@ -161,6 +167,48 @@ namespace maui.Services
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error fetching company profile: {ex.Message}");
+                return null;
+            }
+        }
+
+        // Twelve Data API - Alternative historical data source (800 calls/day free tier)
+        public async Task<TwelveDataTimeSeries> GetTimeSeriesFromTwelveDataAsync(string symbol, int outputSize = 100)
+        {
+            try
+            {
+                await RateLimitAsync();
+
+                // Build the URL for daily time series
+                var url = $"time_series?symbol={symbol}&interval=1day&outputsize={outputSize}&apikey={Constants.TwelveDataApiKey}";
+                System.Diagnostics.Debug.WriteLine($"[TwelveData] Requesting: {url.Replace(Constants.TwelveDataApiKey, "***")}");
+
+                var response = await _twelveDataClient.GetAsync(url);
+                System.Diagnostics.Debug.WriteLine($"[TwelveData] Response Status: {response.StatusCode}");
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    System.Diagnostics.Debug.WriteLine($"[TwelveData] Error response: {errorContent}");
+                    return null;
+                }
+
+                var json = await response.Content.ReadAsStringAsync();
+                System.Diagnostics.Debug.WriteLine($"[TwelveData] Response preview: {(json.Length > 200 ? json.Substring(0, 200) : json)}...");
+
+                var result = JsonSerializer.Deserialize<TwelveDataTimeSeries>(json);
+
+                if (result?.Status == "error")
+                {
+                    System.Diagnostics.Debug.WriteLine($"[TwelveData] API returned error status");
+                    return null;
+                }
+
+                System.Diagnostics.Debug.WriteLine($"[TwelveData] Successfully fetched {result?.Values?.Count ?? 0} data points");
+                return result;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[TwelveData] Error: {ex.Message}");
                 return null;
             }
         }
