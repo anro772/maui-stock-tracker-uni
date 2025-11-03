@@ -8,6 +8,7 @@ public partial class NewsPage : ContentPage
     private readonly FinnhubService _finnhubService;
     private string _currentCategory = "general";
     private List<FinnhubNews> _allNews;
+    private DateTime _selectedDate = DateTime.Now.Date;
 
     public NewsPage()
     {
@@ -26,13 +27,49 @@ public partial class NewsPage : ContentPage
     {
         try
         {
-            _allNews = await _finnhubService.GetMarketNewsAsync(_currentCategory);
+            // For date-based news, fetch company news from popular stocks
+            if (_selectedDate.Date != DateTime.Now.Date)
+            {
+                _allNews = await LoadCompanyNewsForDateAsync(_selectedDate);
+            }
+            else
+            {
+                // For current news, use market news
+                _allNews = await _finnhubService.GetMarketNewsAsync(_currentCategory);
+            }
+
             DisplayNews(_allNews);
         }
         catch (Exception ex)
         {
             await DisplayAlert("Error", $"Failed to load news: {ex.Message}", "OK");
         }
+    }
+
+    private async Task<List<FinnhubNews>> LoadCompanyNewsForDateAsync(DateTime date)
+    {
+        // Fetch company news for popular stocks on selected date
+        var popularSymbols = new[] { "AAPL", "MSFT", "GOOGL", "AMZN", "TSLA", "NVDA", "META" };
+        var allCompanyNews = new List<FinnhubNews>();
+
+        var from = date.Date;
+        var to = date.Date.AddDays(1);
+
+        foreach (var symbol in popularSymbols)
+        {
+            var news = await _finnhubService.GetCompanyNewsAsync(symbol, from, to);
+            if (news != null && news.Count > 0)
+            {
+                allCompanyNews.AddRange(news);
+            }
+        }
+
+        // Remove duplicates based on URL
+        return allCompanyNews
+            .GroupBy(n => n.Url)
+            .Select(g => g.First())
+            .OrderByDescending(n => n.Datetime)
+            .ToList();
     }
 
     private void DisplayNews(List<FinnhubNews> newsList)
@@ -166,29 +203,9 @@ public partial class NewsPage : ContentPage
         }
     }
 
-    private void OnDateSelected(object sender, DateChangedEventArgs e)
+    private async void OnDateSelected(object sender, DateChangedEventArgs e)
     {
-        // Filter news by selected date
-        var selectedDate = e.NewDate.Date;
-        var filteredNews = _allNews.Where(n =>
-        {
-            var newsDate = DateTimeOffset.FromUnixTimeSeconds(n.Datetime).LocalDateTime.Date;
-            return newsDate == selectedDate;
-        }).ToList();
-
-        if (filteredNews.Count == 0)
-        {
-            // If no news for exact date, show news from that week
-            var startOfWeek = selectedDate.AddDays(-(int)selectedDate.DayOfWeek);
-            var endOfWeek = startOfWeek.AddDays(7);
-
-            filteredNews = _allNews.Where(n =>
-            {
-                var newsDate = DateTimeOffset.FromUnixTimeSeconds(n.Datetime).LocalDateTime.Date;
-                return newsDate >= startOfWeek && newsDate < endOfWeek;
-            }).ToList();
-        }
-
-        DisplayNews(filteredNews);
+        _selectedDate = e.NewDate.Date;
+        await LoadNewsAsync();
     }
 }

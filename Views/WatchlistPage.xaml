@@ -49,6 +49,18 @@
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
                         <SwipeView>
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="Selected">
+                                        <VisualState.Setters>
+                                            <Setter TargetName="ItemFrame" Property="Frame.BackgroundColor" Value="{AppThemeBinding Light=#E8E3F7, Dark=#3A2E5C}" />
+                                            <Setter TargetName="ItemFrame" Property="Frame.BorderColor" Value="{StaticResource Primary}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+
                             <SwipeView.RightItems>
                                 <SwipeItems>
                                     <SwipeItem Text="Delete"
@@ -57,22 +69,12 @@
                                 </SwipeItems>
                             </SwipeView.RightItems>
 
-                            <Frame Padding="15"
+                            <Frame x:Name="ItemFrame"
+                                   Padding="15"
                                    Margin="0,5"
                                    BackgroundColor="{AppThemeBinding Light=White, Dark=#1C1C1C}"
                                    BorderColor="#E0E0E0"
                                    CornerRadius="8">
-                                <VisualStateManager.VisualStateGroups>
-                                    <VisualStateGroup x:Name="CommonStates">
-                                        <VisualState x:Name="Normal" />
-                                        <VisualState x:Name="Selected">
-                                            <VisualState.Setters>
-                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E8E3F7, Dark=#3A2E5C}" />
-                                                <Setter Property="BorderColor" Value="{StaticResource Primary}" />
-                                            </VisualState.Setters>
-                                        </VisualState>
-                                    </VisualStateGroup>
-                                </VisualStateManager.VisualStateGroups>
                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                                     <Image Source="{Binding TrendImage}"
                                            WidthRequest="30"
