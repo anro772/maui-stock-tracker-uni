@@ -98,51 +98,57 @@ public partial class StockDetailPage : ContentPage
         _cancellationTokenSource = new CancellationTokenSource();
     }
 
-    protected override void OnDisappearing()
+    // *** THIS IS THE PRIMARY FIX ***
+    // This override is called *before* the page is disposed,
+    // giving us a safe window to unbind the chart.
+    protected override void OnNavigatingFrom(NavigatingFromEventArgs e)
     {
-        base.OnDisappearing();
+        base.OnNavigatingFrom(e);
 
-        // Mark as disposing to prevent any further updates
+        // 1. Mark as disposing immediately.
         _isDisposing = true;
 
-        // Cancel any pending operations and clean up
+        // 2. Cancel all in-flight async operations
         try
         {
             _cancellationTokenSource?.Cancel();
         }
         catch (ObjectDisposedException)
         {
-            // Already disposed, ignore
+            // Already disposed, ignore 
         }
 
-        _cancellationTokenSource?.Dispose();
-        _cancellationTokenSource = null;
-
-        // Clear chart bindings to prevent updates after disposal
+        // 3. Synchronously unbind the chart's data source *before*
+        // the native control begins disposal. This runs on the UI thread.
         try
         {
-            MainThread.BeginInvokeOnMainThread(() =>
+            if (PriceChart != null)
             {
-                try
-                {
-                    if (PriceChart != null)
-                    {
-                        PriceChart.Series = null;
-                        PriceChart.XAxes = null;
-                        PriceChart.YAxes = null;
-                    }
-                    _series?.Clear();
-                }
-                catch (Exception innerEx)
-                {
-                    Debug.WriteLine($"[DISPOSE] Error in MainThread action: {innerEx.Message}");
-                }
-            });
+                PriceChart.Series = null;
+                PriceChart.XAxes = null;
+                PriceChart.YAxes = null;
+            }
+            // Once unbound, clear the collection. Any late-arriving
+            // async calls will now update an unbound collection.
+            _series?.Clear();
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"[DISPOSE] Error clearing chart: {ex.Message}");
+            Debug.WriteLine($"[DISPOSE] Error in OnNavigatingFrom: {ex.Message}");
+            // If this fails, the page is already in a bad state.
         }
+    }
+
+
+    // OnDisappearing is now only responsible for final object disposal
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        _isDisposing = true; // Set again, doesn't hurt
+
+        // Dispose of the CancellationTokenSource
+        _cancellationTokenSource?.Dispose();
+        _cancellationTokenSource = null;
     }
 
     private async Task LoadStockDataAsync()
@@ -152,16 +158,19 @@ public partial class StockDetailPage : ContentPage
 
         _isInitialPageLoad = true;
         ResetCancellationToken();
+
         var token = _cancellationTokenSource.Token;
 
         try
         {
-            if (token.IsCancellationRequested) return;
-
+            // Guard before UI update
+            if (token.IsCancellationRequested || _isDisposing) return;
             SymbolLabel.Text = _symbol;
+
             _currentQuote = await _finnhubService.GetQuoteAsync(_symbol);
 
-            if (token.IsCancellationRequested) return;
+            // Guard after await and before UI update
+            if (token.IsCancellationRequested || _isDisposing) return;
 
             if (_currentQuote != null)
             {
@@ -176,7 +185,8 @@ public partial class StockDetailPage : ContentPage
 
             var profile = await _finnhubService.GetCompanyProfileAsync(_symbol);
 
-            if (token.IsCancellationRequested) return;
+            // Guard after await and before UI update
+            if (token.IsCancellationRequested || _isDisposing) return;
 
             if (profile != null)
             {
@@ -187,9 +197,14 @@ public partial class StockDetailPage : ContentPage
 
             _isInitialPageLoad = false;
         }
+        catch (OperationCanceledException)
+        {
+            Debug.WriteLine("[DATA] LoadStockDataAsync cancelled.");
+        }
         catch (Exception ex)
         {
-            if (!token.IsCancellationRequested)
+            // Guard before showing alert
+            if (!token.IsCancellationRequested && !_isDisposing)
                 await DisplayAlert("Error", $"Failed to load stock data: {ex.Message}", "OK");
         }
     }
@@ -198,12 +213,12 @@ public partial class StockDetailPage : ContentPage
     {
         try
         {
-            if (token.IsCancellationRequested) return;
+            if (token.IsCancellationRequested || _isDisposing) return;
 
             var (from, to, resolution) = GetTimeRangeParameters();
             var candleData = await _finnhubService.GetCandleDataAsync(_symbol, resolution, from, to);
 
-            if (token.IsCancellationRequested) return;
+            if (token.IsCancellationRequested || _isDisposing) return;
 
             List<DateTimePoint> values;
 
@@ -238,11 +253,9 @@ public partial class StockDetailPage : ContentPage
                 // Finnhub failed, try Twelve Data API (real historical data)
                 Debug.WriteLine("[CHART] Finnhub unavailable, trying Twelve Data API");
 
-                // Convert Unix timestamps to DateTime for Twelve Data API
                 var startDate = DateTimeOffset.FromUnixTimeSeconds(from).DateTime;
                 var endDate = DateTimeOffset.FromUnixTimeSeconds(to).DateTime;
 
-                // Determine interval based on time range
                 string interval = TimeRangePicker.SelectedIndex switch
                 {
                     0 => "5min",   // 1 Day - 5 minute intervals
@@ -255,14 +268,13 @@ public partial class StockDetailPage : ContentPage
 
                 var twelveData = await _finnhubService.GetTimeSeriesFromTwelveDataAsync(_symbol, startDate, endDate, interval);
 
-                if (token.IsCancellationRequested) return;
+                if (token.IsCancellationRequested || _isDisposing) return;
 
                 if (twelveData?.Values != null && twelveData.Values.Count > 0)
                 {
                     Debug.WriteLine($"[CHART] Using Twelve Data (real data): {twelveData.Values.Count} points from {startDate:yyyy-MM-dd} to {endDate:yyyy-MM-dd}");
                     values = new List<DateTimePoint>();
 
-                    // Twelve Data returns newest first, so reverse it
                     var sortedValues = twelveData.Values.OrderBy(v => DateTime.Parse(v.Datetime)).ToList();
 
                     foreach (var value in sortedValues)
@@ -276,38 +288,38 @@ public partial class StockDetailPage : ContentPage
                 }
                 else
                 {
-                    // Both APIs failed, use demo data
                     Debug.WriteLine("[CHART] Both APIs failed, using demo data");
                     values = GenerateDemoChartData();
                 }
             }
 
-            if (!token.IsCancellationRequested && !_isDisposing && _series != null)
+            // Guard before dispatching to UI thread
+            if (token.IsCancellationRequested || _isDisposing) return;
+
+            await MainThread.InvokeOnMainThreadAsync(() =>
             {
-                await MainThread.InvokeOnMainThreadAsync(() =>
+                // Final critical guard clause on the UI thread
+                if (_isDisposing || _series == null) return;
+
+                try
                 {
-                    try
+                    _series.Clear();
+                    _series.Add(new LineSeries<DateTimePoint>
                     {
-                        if (!_isDisposing && _series != null)
-                        {
-                            _series.Clear();
-                            _series.Add(new LineSeries<DateTimePoint>
-                            {
-                                Values = values,
-                                Fill = null,
-                                GeometrySize = 0,
-                                LineSmoothness = 0.5,
-                                Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 },
-                                TooltipLabelFormatter = (point) => $"{point.Model.DateTime:g}: {point.PrimaryValue:C2}"
-                            });
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        Debug.WriteLine($"[CHART] Error updating series: {ex.Message}");
-                    }
-                });
-            }
+                        Values = values,
+                        Fill = null,
+                        GeometrySize = 0,
+                        LineSmoothness = 0.5,
+                        Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 },
+                        TooltipLabelFormatter = (point) => $"{point.Model.DateTime:g}: {point.PrimaryValue:C2}"
+                    });
+                }
+                catch (Exception ex)
+                {
+                    // This catch is important if the OnNavigatingFrom failed
+                    Debug.WriteLine($"[CHART] Error updating series: {ex.Message}");
+                }
+            });
         }
         catch (OperationCanceledException)
         {
@@ -316,6 +328,8 @@ public partial class StockDetailPage : ContentPage
         catch (Exception ex)
         {
             Debug.WriteLine($"[CHART] Failed to load chart: {ex.Message}");
+
+            // Guard before dispatching fallback to UI thread
             if (!token.IsCancellationRequested && !_isDisposing && _series != null)
             {
                 try
@@ -323,21 +337,21 @@ public partial class StockDetailPage : ContentPage
                     var demoValues = GenerateDemoChartData();
                     await MainThread.InvokeOnMainThreadAsync(() =>
                     {
+                        // Final critical guard clause on the UI thread
+                        if (_isDisposing || _series == null) return;
+
                         try
                         {
-                            if (!_isDisposing && _series != null)
+                            _series.Clear();
+                            _series.Add(new LineSeries<DateTimePoint>
                             {
-                                _series.Clear();
-                                _series.Add(new LineSeries<DateTimePoint>
-                                {
-                                    Values = demoValues,
-                                    Fill = null,
-                                    GeometrySize = 0,
-                                    LineSmoothness = 0.5,
-                                    Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 },
-                                    TooltipLabelFormatter = (point) => $"{point.Model.DateTime:g}: {point.PrimaryValue:C2}"
-                                });
-                            }
+                                Values = demoValues,
+                                Fill = null,
+                                GeometrySize = 0,
+                                LineSmoothness = 0.5,
+                                Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 2 },
+                                TooltipLabelFormatter = (point) => $"{point.Model.DateTime:g}: {point.PrimaryValue:C2}"
+                            });
                         }
                         catch (Exception innerEx)
                         {
@@ -380,7 +394,6 @@ public partial class StockDetailPage : ContentPage
         return values;
     }
 
-    // **THIS IS THE UPDATED METHOD**
     private (long from, long to, string resolution) GetTimeRangeParameters()
     {
         var to = DateTimeOffset.Now.ToUnixTimeSeconds();
@@ -395,15 +408,15 @@ public partial class StockDetailPage : ContentPage
                 break;
             case 1: // 1 Week
                 from = DateTimeOffset.Now.AddDays(-7).ToUnixTimeSeconds();
-                resolution = "60"; // CHANGED: Hourly intervals (was "15")
+                resolution = "60";
                 break;
             case 2: // 1 Month
                 from = DateTimeOffset.Now.AddMonths(-1).ToUnixTimeSeconds();
-                resolution = "D";  // CHANGED: Daily intervals (was "60")
+                resolution = "D";
                 break;
             case 3: // 1 Year
                 from = DateTimeOffset.Now.AddYears(-1).ToUnixTimeSeconds();
-                resolution = "W";  // CHANGED: Weekly intervals (was "D")
+                resolution = "W";
                 break;
             case 4: // 5 Years
                 from = DateTimeOffset.Now.AddYears(-5).ToUnixTimeSeconds();
@@ -411,7 +424,7 @@ public partial class StockDetailPage : ContentPage
                 break;
             default:
                 from = DateTimeOffset.Now.AddMonths(-1).ToUnixTimeSeconds();
-                resolution = "D";  // CHANGED: Daily intervals (was "60")
+                resolution = "D";
                 break;
         }
 
@@ -420,7 +433,7 @@ public partial class StockDetailPage : ContentPage
 
     private async void OnTimeRangeChanged(object sender, EventArgs e)
     {
-        if (_isInitialPageLoad || _cancellationTokenSource == null)
+        if (_isInitialPageLoad || _cancellationTokenSource == null || _isDisposing)
             return;
 
         try
@@ -431,6 +444,10 @@ public partial class StockDetailPage : ContentPage
                 await LoadChartDataAsync(_cancellationTokenSource.Token);
             }
         }
+        catch (OperationCanceledException)
+        {
+            Debug.WriteLine("[CHART] OnTimeRangeChanged cancelled.");
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"[CHART] Error in OnTimeRangeChanged: {ex.Message}");
@@ -439,6 +456,9 @@ public partial class StockDetailPage : ContentPage
 
     private async void OnAddToWatchlistClicked(object sender, EventArgs e)
     {
+        // Don't allow action if page is closing
+        if (_isDisposing) return;
+
         try
         {
             var existingStock = await _databaseService.GetWatchlistStockAsync(_symbol);
@@ -450,6 +470,9 @@ public partial class StockDetailPage : ContentPage
 
             var quote = _currentQuote ?? await _finnhubService.GetQuoteAsync(_symbol);
 
+            // Check again after await
+            if (_isDisposing) return;
+
             var watchlistStock = new WatchlistStock
             {
                 Symbol = _symbol,
@@ -460,11 +483,14 @@ public partial class StockDetailPage : ContentPage
             };
 
             await _databaseService.AddToWatchlistAsync(watchlistStock);
+
+            if (_isDisposing) return;
             await DisplayAlert("Success", $"{_symbol} added to watchlist", "OK");
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", $"Failed to add to watchlist: {ex.Message}", "OK");
+            if (!_isDisposing)
+                await DisplayAlert("Error", $"Failed to add to watchlist: {ex.Message}", "OK");
         }
     }
 }
